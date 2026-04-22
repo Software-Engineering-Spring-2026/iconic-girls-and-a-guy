@@ -1,0 +1,122 @@
+import { useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import colors from '../colors'
+import { useAuth } from '../AuthContext'
+
+function LoginPage() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const navigate = useNavigate()
+  const { login } = useAuth()
+
+  const handleLogin = () => {
+    if (!email || !password) {
+      setError('Please fill in all fields')
+      return
+    }
+
+    const user = login(email, password)
+
+    if (!user) {
+      setError('Incorrect email or password')
+      return
+    }
+
+    if (user.role === 'student') navigate('/student-dashboard')
+    else if (user.role === 'instructor') navigate('/instructor-dashboard')
+    else if (user.role === 'employer') navigate('/employer-dashboard')
+    else if (user.role === 'admin') navigate('/admin-dashboard')
+  }
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      backgroundColor: colors.background,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}>
+      <div style={{
+        backgroundColor: colors.card,
+        padding: '50px 40px',
+        borderRadius: '12px',
+        width: '100%',
+        maxWidth: '420px',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+      }}>
+
+        <h1 style={{ color: colors.primary, textAlign: 'center', marginBottom: '8px', fontSize: '28px' }}>
+          GUCHub
+        </h1>
+        <p style={{ color: colors.secondaryText, textAlign: 'center', marginBottom: '35px', fontSize: '14px' }}>
+          Welcome back! Please login to your account.
+        </p>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'block', color: colors.text, marginBottom: '8px', fontSize: '14px', fontWeight: 'bold' }}>
+            Email
+          </label>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            style={{
+              width: '100%', padding: '12px 15px', borderRadius: '8px',
+              border: `1px solid ${colors.border}`, backgroundColor: colors.background,
+              color: colors.text, fontSize: '14px', outline: 'none', boxSizing: 'border-box',
+            }}
+          />
+        </div>
+
+        <div style={{ marginBottom: '12px' }}>
+          <label style={{ display: 'block', color: colors.text, marginBottom: '8px', fontSize: '14px', fontWeight: 'bold' }}>
+            Password
+          </label>
+          <input
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            style={{
+              width: '100%', padding: '12px 15px', borderRadius: '8px',
+              border: `1px solid ${colors.border}`, backgroundColor: colors.background,
+              color: colors.text, fontSize: '14px', outline: 'none', boxSizing: 'border-box',
+            }}
+          />
+        </div>
+
+        <div style={{ textAlign: 'right', marginBottom: '25px' }}>
+          <Link to="/forgot-password" style={{ color: colors.accent, fontSize: '13px', textDecoration: 'none' }}>
+            Forgot Password?
+          </Link>
+        </div>
+
+        {error && (
+          <p style={{ color: 'red', fontSize: '13px', marginBottom: '15px', textAlign: 'center' }}>
+            {error}
+          </p>
+        )}
+
+        <button onClick={handleLogin} style={{
+          width: '100%', padding: '13px', backgroundColor: colors.primary,
+          color: colors.white, border: 'none', borderRadius: '8px',
+          fontSize: '15px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '20px',
+        }}>
+          Login
+        </button>
+
+        <p style={{ textAlign: 'center', color: colors.secondaryText, fontSize: '14px' }}>
+          Don't have an account?{' '}
+          <Link to="/register" style={{ color: colors.accent, fontWeight: 'bold', textDecoration: 'none' }}>
+            Register
+          </Link>
+        </p>
+
+      </div>
+    </div>
+  )
+}
+
+export default LoginPage
