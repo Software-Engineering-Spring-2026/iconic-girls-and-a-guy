@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import colors from '../colors'
-import users from '../data/users'
+import { useAuth } from '../AuthContext'
 
 function ForgotPasswordPage() {
   const navigate = useNavigate()
+  const { findUser, resetPassword } = useAuth()
   const [step, setStep] = useState(1)
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
@@ -13,12 +14,13 @@ function ForgotPasswordPage() {
   const [error, setError] = useState('')
   const [foundUser, setFoundUser] = useState(null)
 
+
   const handleStep1 = () => {
     if (!email) {
       setError('Please enter your email')
       return
     }
-    const user = users.find(u => u.email === email)
+    const user = findUser(email)
     if (!user) {
       setError('No account found with this email')
       return
@@ -42,17 +44,18 @@ function ForgotPasswordPage() {
   }
 
   const handleStep3 = () => {
-    if (!newPassword || !confirmPassword) {
-      setError('Please fill in all fields')
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      setError('Passwords do not match')
-      return
-    }
-    setError('')
-    navigate('/login')
+  if (!newPassword || !confirmPassword) {
+    setError('Please fill in all fields')
+    return
   }
+  if (newPassword !== confirmPassword) {
+    setError('Passwords do not match')
+    return
+  }
+  resetPassword(email, newPassword)
+  setError('')
+  navigate('/login')
+}
 
   const inputStyle = {
     width: '100%',
