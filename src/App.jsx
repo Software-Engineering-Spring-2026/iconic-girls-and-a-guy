@@ -7,6 +7,7 @@ import RegisterStudentPage from './pages/RegisterStudentPage'
 import RegisterInstructorPage from './pages/RegisterInstructorPage'
 import RegisterEmployerPage from './pages/RegisterEmployerPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import StudentDashboard from './pages/StudentDashboard'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
           <Route path="/register/instructor" element={<RegisterInstructorPage />} />
           <Route path="/register/employer" element={<RegisterEmployerPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/student-dashboard" element={<StudentDashboard />} />
         </Routes>
       </div>
     </BrowserRouter>

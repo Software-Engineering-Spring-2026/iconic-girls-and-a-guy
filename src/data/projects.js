@@ -1,0 +1,71 @@
+const projects = [
+  {
+    id: 1,
+    title: 'E-Commerce Website',
+    course: 'Internet Applications',
+    studentId: 1,
+    studentName: 'Ahmed Ali',
+    githubLink: 'https://github.com/ahmed/ecommerce',
+    demoVideo: 'https://youtube.com/demo1',
+    programmingLanguages: ['React', 'Node.js', 'MongoDB'],
+    description: 'A full stack e-commerce website with payment integration',
+    visibility: 'public',
+    createdAt: '2024-01-15',
+    rating: 4.5,
+    collaborators: [
+      { id: 2, name: 'Sara Mohamed', status: 'accepted' }
+    ],
+    tasks: [
+      { id: 1, title: 'Design UI', description: 'Design the main UI', assignedTo: 'Ahmed Ali', status: 'completed', deadline: '2024-01-10' },
+      { id: 2, title: 'Build API', description: 'Build the REST API', assignedTo: 'Sara Mohamed', status: 'completed', deadline: '2024-01-12' },
+      { id: 3, title: 'Testing', description: 'Test all features', assignedTo: 'Ahmed Ali', status: 'pending', deadline: '2024-01-20' },
+    ],
+    comments: [],
+    flagged: false,
+  },
+  {
+    id: 2,
+    title: 'Hospital Management System',
+    course: 'Database Applications',
+    studentId: 1,
+    studentName: 'Ahmed Ali',
+    githubLink: 'https://github.com/ahmed/hospital',
+    demoVideo: 'https://youtube.com/demo2',
+    programmingLanguages: ['Java', 'MySQL'],
+    description: 'A system to manage hospital records and appointments',
+    visibility: 'private',
+    createdAt: '2024-02-20',
+    rating: 0,
+    collaborators: [],
+    tasks: [
+      { id: 1, title: 'Database Design', description: 'Design the database schema', assignedTo: 'Ahmed Ali', status: 'completed', deadline: '2024-02-15' },
+      { id: 2, title: 'UI Design', description: 'Design the user interface', assignedTo: 'Ahmed Ali', status: 'postponed', deadline: '2024-02-25' },
+    ],
+    comments: [],
+    flagged: false,
+  },
+  {
+    id: 3,
+    title: 'AI Chatbot',
+    course: 'Bachelor Project',
+    studentId: 1,
+    studentName: 'Ahmed Ali',
+    githubLink: 'https://github.com/ahmed/chatbot',
+    demoVideo: 'https://youtube.com/demo3',
+    programmingLanguages: ['Python', 'TensorFlow', 'Flask'],
+    description: 'An AI powered chatbot for customer service',
+    visibility: 'public',
+    createdAt: '2024-03-10',
+    rating: 5,
+    collaborators: [],
+    tasks: [],
+    comments: [],
+    flagged: false,
+    thesis: [
+      { id: 1, name: 'thesis_draft1.pdf', isFinal: false },
+      { id: 2, name: 'thesis_final.pdf', isFinal: true },
+    ]
+  },
+]
+
+export default projects
