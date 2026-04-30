@@ -26,7 +26,7 @@ function RegisterEmployerPage() {
       return
     }
     if (!file) {
-      setError('Please upload your tax certificate')
+      setError('Please upload your company certificate')
       return
     }
     const success = register({
