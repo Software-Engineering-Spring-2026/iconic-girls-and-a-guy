@@ -13,15 +13,19 @@ const projects = [
     createdAt: '2024-01-15',
     rating: 4.5,
     collaborators: [
-      { id: 2, name: 'Sara Mohamed', status: 'accepted' }
+      { id: 2, name: 'Sara Mohamed', email: 'sara@student.guc.edu.eg', status: 'accepted' }
     ],
     tasks: [
       { id: 1, title: 'Design UI', description: 'Design the main UI', assignedTo: 'Ahmed Ali', status: 'completed', deadline: '2024-01-10' },
       { id: 2, title: 'Build API', description: 'Build the REST API', assignedTo: 'Sara Mohamed', status: 'completed', deadline: '2024-01-12' },
       { id: 3, title: 'Testing', description: 'Test all features', assignedTo: 'Ahmed Ali', status: 'pending', deadline: '2024-01-20' },
     ],
-    comments: [],
+    comments: [
+      { id: 1, instructorName: 'Dr. Sara Mohamed', text: 'Great work on the UI!', createdAt: '2024-01-18' }
+    ],
     flagged: false,
+    isBachelorProject: false,
+    thesis: [],
   },
   {
     id: 2,
@@ -43,6 +47,8 @@ const projects = [
     ],
     comments: [],
     flagged: false,
+    isBachelorProject: false,
+    thesis: [],
   },
   {
     id: 3,
@@ -61,10 +67,11 @@ const projects = [
     tasks: [],
     comments: [],
     flagged: false,
+    isBachelorProject: true,
     thesis: [
       { id: 1, name: 'thesis_draft1.pdf', isFinal: false },
       { id: 2, name: 'thesis_final.pdf', isFinal: true },
-    ]
+    ],
   },
 ]
 

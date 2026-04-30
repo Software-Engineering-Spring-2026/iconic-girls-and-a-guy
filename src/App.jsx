@@ -1,3 +1,4 @@
+import EditProjectPage from './pages/EditProjectPage'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import colors from './colors'
@@ -9,6 +10,9 @@ import RegisterEmployerPage from './pages/RegisterEmployerPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import StudentDashboard from './pages/StudentDashboard'
 import StudentPortfolioPage from './pages/StudentPortfolioPage'
+import MyProjectsPage from './pages/MyProjectsPage'
+import CreateProjectPage from './pages/CreateProjectPage'
+import ProjectDetailsPage from './pages/ProjectDetailsPage'
 
 function Layout() {
   const location = useLocation()
@@ -27,6 +31,10 @@ function Layout() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/student/dashboard" element={<StudentDashboard />} />
         <Route path="/student/portfolio" element={<StudentPortfolioPage />} />
+        <Route path="/student/projects" element={<MyProjectsPage />} />
+        <Route path="/student/create-project" element={<CreateProjectPage />} />
+        <Route path="/student/project/:id" element={<ProjectDetailsPage />} />
+        <Route path="/student/edit-project/:id" element={<EditProjectPage />} />
       </Routes>
     </div>
   )
