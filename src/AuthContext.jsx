@@ -11,6 +11,11 @@ const defaultUsers = [
     firstName: 'Ahmed',
     lastName: 'Ali',
     otp: '123456',
+    major: '',
+    skills: [],
+    linkedIn: '',
+    bio: '',
+    profilePicture: null,
   },
   {
     id: 2,
@@ -67,19 +72,28 @@ export function AuthProvider({ children }) {
   const register = (newUser) => {
     const exists = users.find(u => u.email === newUser.email)
     if (exists) return false
-    const updated = [...users, { ...newUser, id: users.length + 1, otp: '123456' }]
+    const updated = [...users, {
+      ...newUser,
+      id: users.length + 1,
+      otp: '123456',
+      major: '',
+      skills: [],
+      linkedIn: '',
+      bio: '',
+      profilePicture: null,
+    }]
     setUsers(updated)
     localStorage.setItem('guchub_users', JSON.stringify(updated))
     return true
   }
 
   const resetPassword = (email, newPassword) => {
-  const updated = users.map(u =>
-    u.email === email ? { ...u, password: newPassword } : u
-  )
-  setUsers(updated)
-  localStorage.setItem('guchub_users', JSON.stringify(updated))
-}
+    const updated = users.map(u =>
+      u.email === email ? { ...u, password: newPassword } : u
+    )
+    setUsers(updated)
+    localStorage.setItem('guchub_users', JSON.stringify(updated))
+  }
 
   const findUser = (email) => {
     return users.find(u => u.email === email)
@@ -90,8 +104,28 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('guchub_current_user')
   }
 
+  const updateProfile = (updatedData) => {
+    const updated = users.map(u =>
+      u.id === currentUser.id ? { ...u, ...updatedData } : u
+    )
+    const updatedCurrentUser = { ...currentUser, ...updatedData }
+    setUsers(updated)
+    setCurrentUser(updatedCurrentUser)
+    localStorage.setItem('guchub_users', JSON.stringify(updated))
+    localStorage.setItem('guchub_current_user', JSON.stringify(updatedCurrentUser))
+  }
+
   return (
-    <AuthContext.Provider value={{ users, currentUser, login, register, resetPassword, findUser, logout }}>
+    <AuthContext.Provider value={{
+      users,
+      currentUser,
+      login,
+      register,
+      resetPassword,
+      findUser,
+      logout,
+      updateProfile,
+    }}>
       {children}
     </AuthContext.Provider>
   )

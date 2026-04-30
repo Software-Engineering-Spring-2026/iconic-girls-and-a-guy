@@ -23,7 +23,7 @@ function LoginPage() {
       return
     }
 
-    if (user.role === 'student') navigate('/student-dashboard')
+    if (user.role === 'student') navigate('/student/dashboard')
     else if (user.role === 'instructor') navigate('/instructor-dashboard')
     else if (user.role === 'employer') navigate('/employer-dashboard')
     else if (user.role === 'admin') navigate('/admin-dashboard')
