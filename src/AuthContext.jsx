@@ -24,10 +24,12 @@ const defaultUsers = [
   {
     id: 3,
     email: 'admin@guc.edu.eg',
+    username: 'admin',
     password: '123456',
     role: 'admin',
     firstName: 'Admin',
     lastName: 'GUC',
+    isOriginalAdmin: true,
     otp: '123456',
   },
   {
@@ -54,32 +56,92 @@ export function AuthProvider({ children }) {
   const [users, setUsers] = useState(getStoredUsers)
   const [currentUser, setCurrentUser] = useState(getStoredCurrentUser)
 
-  const login = (email, password) => {
-    const user = users.find(u => u.email === email && u.password === password)
+  const login = (identifier, password) => {
+    const user = users.find(u =>
+      (u.email === identifier || u.username === identifier) &&
+      u.password === password
+    )
+
     if (user) {
       setCurrentUser(user)
       localStorage.setItem('guchub_current_user', JSON.stringify(user))
       return user
     }
+
     return null
   }
 
   const register = (newUser) => {
     const exists = users.find(u => u.email === newUser.email)
+
     if (exists) return false
-    const updated = [...users, { ...newUser, id: users.length + 1, otp: '123456' }]
+
+    const updated = [
+      ...users,
+      {
+        ...newUser,
+        id: Date.now(),
+        otp: '123456',
+      },
+    ]
+
     setUsers(updated)
     localStorage.setItem('guchub_users', JSON.stringify(updated))
     return true
   }
 
+  const createAdminAccount = ({ username, password }) => {
+    const originalAdmin =
+      currentUser?.isOriginalAdmin === true ||
+      currentUser?.email === 'admin@guc.edu.eg'
+
+    if (!originalAdmin) {
+      return {
+        success: false,
+        message: 'Only the original admin can create new admin accounts',
+      }
+    }
+
+    const usernameExists = users.find(user => user.username === username)
+
+    if (usernameExists) {
+      return {
+        success: false,
+        message: 'An admin with this username already exists',
+      }
+    }
+
+    const newAdmin = {
+      id: Date.now(),
+      username,
+      email: `${username}@admin.guchub`,
+      password,
+      role: 'admin',
+      firstName: 'Admin',
+      lastName: username,
+      isOriginalAdmin: false,
+      otp: '123456',
+    }
+
+    const updatedUsers = [...users, newAdmin]
+
+    setUsers(updatedUsers)
+    localStorage.setItem('guchub_users', JSON.stringify(updatedUsers))
+
+    return {
+      success: true,
+      message: 'Admin account created successfully',
+    }
+  }
+
   const resetPassword = (email, newPassword) => {
-  const updated = users.map(u =>
-    u.email === email ? { ...u, password: newPassword } : u
-  )
-  setUsers(updated)
-  localStorage.setItem('guchub_users', JSON.stringify(updated))
-}
+    const updated = users.map(u =>
+      u.email === email ? { ...u, password: newPassword } : u
+    )
+
+    setUsers(updated)
+    localStorage.setItem('guchub_users', JSON.stringify(updated))
+  }
 
   const findUser = (email) => {
     return users.find(u => u.email === email)
@@ -91,7 +153,18 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ users, currentUser, login, register, resetPassword, findUser, logout }}>
+    <AuthContext.Provider
+      value={{
+        users,
+        currentUser,
+        login,
+        register,
+        createAdminAccount,
+        resetPassword,
+        findUser,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )
