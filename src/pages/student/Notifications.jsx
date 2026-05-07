@@ -1,0 +1,190 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../AuthContext'
+import colors from '../../colors'
+import StudentSidebar from '../../components/StudentSidebar'
+
+function NotificationsPage() {
+  const navigate = useNavigate()
+  const { currentUser, getUserNotifications, markNotificationRead, markAllNotificationsRead } = useAuth()
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [filter, setFilter] = useState('all')
+
+  const allNotifications = getUserNotifications(currentUser?.id)
+
+  const filteredNotifications = allNotifications.filter(n => {
+    if (filter === 'unread') return !n.read
+    if (filter === 'invitations') return n.type === 'invitation'
+    if (filter === 'feedback') return n.type === 'feedback'
+    if (filter === 'flags') return n.type === 'flag'
+    return true
+  })
+
+  const unreadCount = allNotifications.filter(n => !n.read).length
+
+  const handleNotificationClick = (notif) => {
+    markNotificationRead(notif.id)
+    if (notif.type === 'invitation') {
+      navigate('/student/invitations')
+    } else if (notif.type === 'feedback' && notif.projectId) {
+      navigate('/student/project/' + notif.projectId)
+    } else if (notif.type === 'flag' && notif.projectId) {
+      navigate('/student/projects')
+    } else if (notif.type === 'rating' && notif.projectId) {
+      navigate('/student/project/' + notif.projectId)
+    } else if (notif.type === 'internship') {
+      navigate('/student/internships')
+    } else {
+      navigate('/student/dashboard')
+    }
+  }
+
+  const getTypeLabel = (type) => {
+    if (type === 'invitation') return { label: 'Invitation', bg: '#E3F2FD', color: '#1565C0' }
+    if (type === 'feedback') return { label: 'Feedback', bg: '#E8F5E9', color: '#2C7A4B' }
+    if (type === 'flag') return { label: 'Flagged', bg: '#FFEBEE', color: '#C62828' }
+    if (type === 'rating') return { label: 'Rating', bg: '#FFF8E1', color: '#F57F17' }
+    if (type === 'internship') return { label: 'Internship', bg: '#FFF3E0', color: '#E65100' }
+    if (type === 'message') return { label: 'Message', bg: '#EDE7F6', color: '#4527A0' }
+    return { label: 'General', bg: colors.background, color: colors.secondaryText }
+  }
+
+  return (
+    <div style={{ display: 'flex', backgroundColor: colors.background, minHeight: '100vh' }}>
+
+      <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
+
+      <div style={{ marginLeft: sidebarOpen ? '240px' : '0px', flex: 1, padding: '30px 40px', transition: 'margin-left 0.3s' }}>
+
+        {!sidebarOpen && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '25px', backgroundColor: colors.primary, padding: '12px 20px', borderRadius: '10px' }}>
+            <button onClick={() => setSidebarOpen(true)} style={{ backgroundColor: 'transparent', border: 'none', color: 'white', cursor: 'pointer', fontSize: '20px', padding: '0' }}>☰</button>
+            <h2 style={{ color: colors.accent, margin: 0, fontSize: '18px' }}>GUCHub</h2>
+          </div>
+        )}
+
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>
+              Notifications
+              {unreadCount > 0 && (
+                <span style={{ backgroundColor: colors.primary, color: 'white', borderRadius: '12px', padding: '2px 10px', fontSize: '14px', marginLeft: '10px', fontWeight: 'normal' }}>
+                  {unreadCount} unread
+                </span>
+              )}
+            </h1>
+            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
+              Click on a notification to view it
+            </p>
+          </div>
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllNotificationsRead}
+              style={{ backgroundColor: 'transparent', color: colors.primary, border: '1px solid ' + colors.border, padding: '8px 18px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px' }}
+            >
+              Mark All as Read
+            </button>
+          )}
+        </div>
+
+        {/* Filter Tabs */}
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
+          {[
+            { key: 'all', label: 'All' },
+            { key: 'unread', label: 'Unread' },
+            { key: 'invitations', label: 'Invitations' },
+            { key: 'feedback', label: 'Feedback' },
+            { key: 'flags', label: 'Flags' },
+          ].map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => setFilter(tab.key)}
+              style={{
+                padding: '7px 16px',
+                borderRadius: '20px',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '13px',
+                fontWeight: filter === tab.key ? 'bold' : 'normal',
+                backgroundColor: filter === tab.key ? colors.primary : colors.card,
+                color: filter === tab.key ? 'white' : colors.secondaryText,
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Notifications List */}
+        {filteredNotifications.length === 0 ? (
+          <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '50px', textAlign: 'center', color: colors.secondaryText }}>
+            <p style={{ fontSize: '16px', margin: '0 0 8px 0' }}>No notifications found</p>
+            <p style={{ fontSize: '13px', margin: 0 }}>You are all caught up!</p>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {filteredNotifications.map(notif => {
+              const typeInfo = getTypeLabel(notif.type)
+              return (
+                <div
+                  key={notif.id}
+                  onClick={() => handleNotificationClick(notif)}
+                  style={{
+                    backgroundColor: notif.read ? colors.card : '#FDFAF5',
+                    borderRadius: '10px',
+                    padding: '16px 20px',
+                    boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
+                    borderLeft: notif.read ? '3px solid transparent' : '3px solid ' + colors.accent,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '15px',
+                    transition: 'background-color 0.15s',
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.background}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = notif.read ? colors.card : '#FDFAF5'}
+                >
+                  <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', flex: 1 }}>
+
+                    {/* Unread dot */}
+                    <div style={{ paddingTop: '4px', flexShrink: 0 }}>
+                      {!notif.read ? (
+                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: colors.accent }} />
+                      ) : (
+                        <div style={{ width: '8px', height: '8px' }} />
+                      )}
+                    </div>
+
+                    <div style={{ flex: 1 }}>
+                      <p style={{
+                        color: colors.text,
+                        margin: '0 0 6px 0',
+                        fontSize: '14px',
+                        fontWeight: notif.read ? 'normal' : 'bold',
+                      }}>
+                        {notif.message}
+                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ backgroundColor: typeInfo.bg, color: typeInfo.color, padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                          {typeInfo.label}
+                        </span>
+                        <span style={{ color: colors.secondaryText, fontSize: '12px' }}>{notif.createdAt}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Arrow */}
+                  <span style={{ color: colors.secondaryText, fontSize: '16px', flexShrink: 0 }}>›</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default NotificationsPage

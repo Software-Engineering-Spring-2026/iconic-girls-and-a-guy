@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import colors from '../colors'
-import { useAuth } from '../AuthContext'
+import { useAuth } from '../../AuthContext'
+import colors from '../../colors'
 
 function LoginPage() {
   const [identifier, setIdentifier] = useState('')
@@ -23,7 +23,7 @@ function LoginPage() {
       return
     }
 
-    if (user.role === 'student') navigate('/student-dashboard')
+    if (user.role === 'student') navigate('/student/dashboard')
     else if (user.role === 'instructor') navigate('/instructor-dashboard')
     else if (user.role === 'employer') navigate('/employer-dashboard')
     else if (user.role === 'admin') navigate('/admin-dashboard')

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import colors from '../colors'
+import colors from '../../colors'
 
 function RegisterPage() {
   const navigate = useNavigate()
