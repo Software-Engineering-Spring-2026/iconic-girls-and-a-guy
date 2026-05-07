@@ -13,6 +13,9 @@ import StudentPortfolioPage from './pages/StudentPortfolioPage'
 import MyProjectsPage from './pages/MyProjectsPage'
 import CreateProjectPage from './pages/CreateProjectPage'
 import ProjectDetailsPage from './pages/ProjectDetailsPage'
+import NotificationsPage from './pages/NotificationsPage'
+import InvitationsPage from './pages/InvitationsPage'
+import StatisticsPage from './pages/StatisticsPage'
 
 function Layout() {
   const location = useLocation()
@@ -35,6 +38,9 @@ function Layout() {
         <Route path="/student/create-project" element={<CreateProjectPage />} />
         <Route path="/student/project/:id" element={<ProjectDetailsPage />} />
         <Route path="/student/edit-project/:id" element={<EditProjectPage />} />
+        <Route path="/student/notifications" element={<NotificationsPage />} />
+        <Route path="/student/invitations" element={<InvitationsPage />} />
+        <Route path="/student/statistics" element={<StatisticsPage />} />
       </Routes>
     </div>
   )

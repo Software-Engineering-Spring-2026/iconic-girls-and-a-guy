@@ -9,7 +9,7 @@ export function ProjectProvider({ children }) {
     return stored ? JSON.parse(stored) : initialProjects
   })
 
-  const addProject = (project) => {
+ const addProject = (project) => {
     const newProject = {
       ...project,
       id: projects.length + 1,
@@ -20,6 +20,7 @@ export function ProjectProvider({ children }) {
       comments: [],
       flagged: false,
       thesis: [],
+      showOnPortfolio: false,
     }
     const updated = [...projects, newProject]
     setProjects(updated)
