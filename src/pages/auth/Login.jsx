@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import colors from '../colors'
-import { useAuth } from '../AuthContext'
+import { useAuth } from '../../AuthContext'
+import colors from '../../colors'
 
 function LoginPage() {
   const [email, setEmail] = useState('')

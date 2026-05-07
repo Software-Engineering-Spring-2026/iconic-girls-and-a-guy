@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../AuthContext'
-import { useProjects } from '../ProjectContext'
-import colors from '../colors'
-import StudentSidebar from '../components/StudentSidebar'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../../AuthContext'
+import { useProjects } from '../../ProjectContext'
+import colors from '../../colors'
+import StudentSidebar from '../../components/StudentSidebar'
 
 const COURSES = [
   'Internet Applications',
@@ -16,24 +16,37 @@ const COURSES = [
   'Bachelor Project',
 ]
 
-function CreateProjectPage() {
+function EditProjectPage() {
   const navigate = useNavigate()
+  const { id } = useParams()
   const { currentUser } = useAuth()
-  const { addProject } = useProjects()
+  const { getProjectById, updateProject } = useProjects()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [newLang, setNewLang] = useState('')
   const [errors, setErrors] = useState({})
+  const [successMessage, setSuccessMessage] = useState('')
+
+  const project = getProjectById(id)
 
   const [form, setForm] = useState({
-    title: '',
-    course: '',
-    description: '',
-    githubLink: '',
-    demoVideo: '',
-    programmingLanguages: [],
-    visibility: 'private',
-    thesis: [],
+    title: project?.title || '',
+    course: project?.course || '',
+    description: project?.description || '',
+    githubLink: project?.githubLink || '',
+    demoVideo: project?.demoVideo || '',
+    programmingLanguages: project?.programmingLanguages || [],
+    visibility: project?.visibility || 'private',
+    thesis: project?.thesis || [],
   })
+
+  if (!project) {
+    return (
+      <div style={{ padding: '40px', textAlign: 'center' }}>
+        <h2>Project not found</h2>
+        <button onClick={() => navigate('/student/projects')}>Go Back</button>
+      </div>
+    )
+  }
 
   const validateGithubLink = (link) => {
     if (!link) return true
@@ -83,16 +96,28 @@ function CreateProjectPage() {
       alert('Only PDF files are accepted for thesis drafts')
       return
     }
-    setForm({
-      ...form,
-      thesis: [{
-        id: Date.now(),
-        name: file.name,
-        isFinal: false,
-        isPrivate: false,
-        uploadedAt: new Date().toISOString().split('T')[0],
-      }]
-    })
+    const newDraft = {
+      id: Date.now(),
+      name: file.name,
+      isFinal: false,
+      isPrivate: false,
+      uploadedAt: new Date().toISOString().split('T')[0],
+    }
+    setForm({ ...form, thesis: [...form.thesis, newDraft] })
+  }
+
+  const handleSetFinal = (draftId) => {
+    const updatedThesis = form.thesis.map(t => ({
+      ...t,
+      isFinal: t.id === draftId,
+      isPrivate: t.id !== draftId,
+    }))
+    setForm({ ...form, thesis: updatedThesis })
+  }
+
+  const handleDeleteDraft = (draftId) => {
+    const updatedThesis = form.thesis.filter(t => t.id !== draftId)
+    setForm({ ...form, thesis: updatedThesis })
   }
 
   const handleSubmit = () => {
@@ -101,13 +126,12 @@ function CreateProjectPage() {
       setErrors(newErrors)
       return
     }
-    addProject({
+    updateProject(parseInt(id), {
       ...form,
-      studentId: currentUser?.id,
-      studentName: currentUser?.firstName + ' ' + currentUser?.lastName,
       isBachelorProject: form.course === 'Bachelor Project',
     })
-    navigate('/student/projects')
+    setSuccessMessage('Project updated successfully!')
+    setTimeout(() => navigate('/student/project/' + id), 1500)
   }
 
   const inputStyle = (field) => ({
@@ -156,16 +180,22 @@ function CreateProjectPage() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
           <div>
-            <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>Create New Project</h1>
-            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>Fill in your project details below</p>
+            <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>Edit Project</h1>
+            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>Update your project details</p>
           </div>
           <button
-            onClick={() => navigate('/student/projects')}
+            onClick={() => navigate('/student/project/' + id)}
             style={{ backgroundColor: 'transparent', color: colors.secondaryText, border: '1px solid ' + colors.border, padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px' }}
           >
             Cancel
           </button>
         </div>
+
+        {successMessage && (
+          <div style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '12px 20px', borderRadius: '8px', marginBottom: '20px', fontSize: '14px', fontWeight: 'bold' }}>
+            {successMessage}
+          </div>
+        )}
 
         <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '30px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', maxWidth: '700px' }}>
 
@@ -187,7 +217,7 @@ function CreateProjectPage() {
             <select
               value={form.course}
               onChange={e => {
-                setForm({ ...form, course: e.target.value, thesis: [] })
+                setForm({ ...form, course: e.target.value, thesis: e.target.value !== 'Bachelor Project' ? [] : form.thesis })
                 setErrors({ ...errors, course: '' })
               }}
               style={{ ...inputStyle('course'), cursor: 'pointer' }}
@@ -281,25 +311,21 @@ function CreateProjectPage() {
             </div>
           </div>
 
-          {/* Thesis Upload - only for Bachelor Project */}
+          {/* Thesis Section - only for Bachelor Project */}
           {form.course === 'Bachelor Project' && (
             <div style={{ marginBottom: '25px' }}>
-              <label style={labelStyle}>Thesis Draft</label>
-              <p style={hintStyle}>
-                Upload your initial thesis draft (PDF only). You can upload more drafts and set a final one later from the project page.
-              </p>
-              <div style={{ marginTop: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <label style={labelStyle}>Thesis Drafts</label>
                 <label style={{
-                  display: 'inline-block',
                   backgroundColor: colors.primary,
                   color: 'white',
-                  padding: '10px 16px',
+                  padding: '8px 14px',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  fontSize: '14px',
+                  fontSize: '13px',
                   fontWeight: 'bold',
                 }}>
-                  Upload Thesis Draft (PDF)
+                  + Upload Draft
                   <input
                     type="file"
                     accept=".pdf"
@@ -308,27 +334,70 @@ function CreateProjectPage() {
                   />
                 </label>
               </div>
-              {form.thesis.length > 0 && (
+              <p style={hintStyle}>
+                Upload PDF drafts of your thesis. Set one as the Final Draft — all other drafts will become private automatically.
+              </p>
+
+              {form.thesis.length === 0 ? (
                 <div style={{
-                  marginTop: '12px',
                   backgroundColor: colors.background,
                   borderRadius: '8px',
-                  padding: '12px 15px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  border: '1px solid ' + colors.border,
+                  padding: '20px',
+                  textAlign: 'center',
+                  color: colors.secondaryText,
+                  border: '1px dashed ' + colors.border,
+                  marginTop: '10px',
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '20px' }}>📄</span>
-                    <span style={{ color: colors.text, fontSize: '13px' }}>{form.thesis[0].name}</span>
-                  </div>
-                  <span
-                    onClick={() => setForm({ ...form, thesis: [] })}
-                    style={{ color: 'red', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}
-                  >
-                    Remove
-                  </span>
+                  No thesis drafts uploaded yet — click Upload Draft to add one
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
+                  {form.thesis.map(draft => (
+                    <div key={draft.id} style={{
+                      backgroundColor: colors.background,
+                      borderRadius: '8px',
+                      padding: '12px 15px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      border: '1px solid ' + (draft.isFinal ? colors.accent : colors.border),
+                      borderLeft: '4px solid ' + (draft.isFinal ? colors.accent : colors.border),
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '20px' }}>📄</span>
+                        <div>
+                          <p style={{ color: colors.primary, margin: 0, fontWeight: 'bold', fontSize: '13px' }}>{draft.name}</p>
+                          <p style={{ color: colors.secondaryText, margin: 0, fontSize: '11px' }}>Uploaded: {draft.uploadedAt}</p>
+                        </div>
+                        {draft.isFinal && (
+                          <span style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                            Final Draft
+                          </span>
+                        )}
+                        {!draft.isFinal && draft.isPrivate && (
+                          <span style={{ backgroundColor: '#FFF3E0', color: '#E65100', padding: '2px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                            Private
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        {!draft.isFinal && (
+                          <button
+                            onClick={() => handleSetFinal(draft.id)}
+                            style={{ backgroundColor: colors.accent, color: 'white', border: 'none', padding: '5px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}
+                          >
+                            Set as Final
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleDeleteDraft(draft.id)}
+                          style={{ backgroundColor: '#FFEBEE', color: '#C62828', border: 'none', padding: '5px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -339,7 +408,7 @@ function CreateProjectPage() {
             onClick={handleSubmit}
             style={{ backgroundColor: colors.primary, color: 'white', border: 'none', padding: '12px 30px', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: 'bold', width: '100%' }}
           >
-            Create Project
+            Save Changes
           </button>
 
         </div>
@@ -348,4 +417,4 @@ function CreateProjectPage() {
   )
 }
 
-export default CreateProjectPage 
+export default EditProjectPage

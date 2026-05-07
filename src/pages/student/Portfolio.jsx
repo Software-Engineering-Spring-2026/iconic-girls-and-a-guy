@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../AuthContext'
-import colors from '../colors'
-import StudentSidebar from '../components/StudentSidebar'
-import { useProjects } from '../ProjectContext'
+import { useAuth } from '../../AuthContext'
+import { useProjects } from '../../ProjectContext'
+import colors from '../../colors'
+import StudentSidebar from '../../components/StudentSidebar'
 
 function StudentPortfolioPage() {
   const navigate = useNavigate()

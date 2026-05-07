@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useAuth } from '../AuthContext'
-import { useProjects } from '../ProjectContext'
-import colors from '../colors'
-import StudentSidebar from '../components/StudentSidebar'
+import { useAuth } from '../../AuthContext'
+import { useProjects } from '../../ProjectContext'
+import colors from '../../colors'
+import StudentSidebar from '../../components/StudentSidebar'
 
 function StatisticsPage() {
   const { currentUser } = useAuth()
