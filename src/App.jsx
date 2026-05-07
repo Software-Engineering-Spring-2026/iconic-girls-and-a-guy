@@ -18,7 +18,7 @@ import ProjectDetailsPage from './pages/student/ProjectDetails'
 import NotificationsPage from './pages/student/Notifications'
 import InvitationsPage from './pages/student/Invitations'
 import StatisticsPage from './pages/student/Statistics'
-
+import InstructorDashboard from './pages/InstructorDashboard.jsx'
 import AdminDashboard from './pages/AdminDashboard'
 import EmployerDashboard from './pages/EmployerDashboard'
 
@@ -417,6 +417,7 @@ function Layout() {
 
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/employer-dashboard" element={<EmployerDashboard />} />
+        <Route path="/instructor-dashboard" element={<InstructorDashboard />} />
       </Routes>
     </div>
   )
