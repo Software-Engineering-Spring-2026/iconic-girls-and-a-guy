@@ -63,10 +63,7 @@ function StudentPortfolioPage() {
   const handlePhotoUpload = (e) => {
     const file = e.target.files[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file')
-      return
-    }
+    if (!file.type.startsWith('image/')) { alert('Please upload an image file'); return }
     const reader = new FileReader()
     reader.onloadend = () => {
       setProfilePicture(reader.result)
@@ -109,8 +106,7 @@ function StudentPortfolioPage() {
     const canvas = document.createElement('canvas')
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
-    const context = canvas.getContext('2d')
-    context.drawImage(video, 0, 0, canvas.width, canvas.height)
+    canvas.getContext('2d').drawImage(video, 0, 0)
     const imageData = canvas.toDataURL('image/png')
     setProfilePicture(imageData)
     localStorage.setItem(photoStorageKey, imageData)
@@ -129,238 +125,369 @@ function StudentPortfolioPage() {
     boxSizing: 'border-box',
   }
 
+  const sectionStyle = {
+    backgroundColor: colors.card,
+    borderRadius: '12px',
+    padding: '25px 30px',
+    marginBottom: '16px',
+    border: '1px solid ' + colors.border,
+  }
+
   return (
     <div style={{ display: 'flex', backgroundColor: colors.background, minHeight: '100vh' }}>
-
       <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
-      <div style={{
-        marginLeft: sidebarOpen ? '240px' : '0px',
-        flex: 1,
-        padding: '30px 40px',
-        transition: 'margin-left 0.3s',
-      }}>
+      <div style={{ marginLeft: sidebarOpen ? '240px' : '0px', flex: 1, transition: 'margin-left 0.3s', maxWidth: '900px' }}>
 
         {!sidebarOpen && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '15px',
-            marginBottom: '25px',
-            backgroundColor: colors.primary,
-            padding: '12px 20px',
-            borderRadius: '10px',
-          }}>
-            <button
-              onClick={() => setSidebarOpen(true)}
-              style={{ backgroundColor: 'transparent', border: 'none', color: 'white', cursor: 'pointer', fontSize: '20px', padding: '0' }}
-            >
-              ☰
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px', backgroundColor: colors.primary, padding: '12px 20px' }}>
+            <button onClick={() => setSidebarOpen(true)} style={{ backgroundColor: 'transparent', border: 'none', color: 'white', cursor: 'pointer', fontSize: '20px', padding: '0' }}>☰</button>
             <h2 style={{ color: colors.accent, margin: 0, fontSize: '18px' }}>GUCHub</h2>
           </div>
         )}
 
         {successMessage && (
-          <div style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '12px 20px', borderRadius: '8px', marginBottom: '20px', fontSize: '14px', fontWeight: 'bold' }}>
-            {successMessage}
+          <div style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '12px 20px', margin: '20px 30px 0', borderRadius: '8px', fontSize: '14px', fontWeight: 'bold' }}>
+            ✓ {successMessage}
           </div>
         )}
 
-        {/* Page Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-          <div>
-            <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>My Portfolio</h1>
-            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-              This is how others see your profile
-            </p>
-          </div>
-          {!isEditing ? (
-            <button
-              onClick={() => setIsEditing(true)}
-              style={{ backgroundColor: colors.accent, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}
-            >
-              Edit Profile
-            </button>
-          ) : (
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                onClick={handleSave}
-                style={{ backgroundColor: colors.primary, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}
-              >
-                Save
-              </button>
-              <button
-                onClick={handleCancel}
-                style={{ backgroundColor: 'transparent', color: colors.secondaryText, border: '1px solid ' + colors.border, padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px' }}
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-        </div>
+        <div style={{ padding: '30px' }}>
 
-        {/* Profile Card */}
-        <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '30px', marginBottom: '25px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-          <div style={{ display: 'flex', gap: '25px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          {/* ── COVER + AVATAR ── */}
+          <div style={{ ...sectionStyle, padding: 0, overflow: 'hidden' }}>
 
-            {/* Profile Picture */}
-            <div style={{ position: 'relative', width: '90px', height: '90px', flexShrink: 0 }}>
-              {profilePicture ? (
-                <img src={profilePicture} alt="Profile" style={{ width: '90px', height: '90px', borderRadius: '50%', objectFit: 'cover', border: '3px solid ' + colors.accent }} />
-              ) : (
-                <div style={{ width: '90px', height: '90px', borderRadius: '50%', backgroundColor: colors.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: 'bold', color: 'white' }}>
-                  {currentUser?.firstName?.[0]}{currentUser?.lastName?.[0]}
-                </div>
-              )}
-              <button
-                onClick={() => setShowPhotoMenu(!showPhotoMenu)}
-                style={{ position: 'absolute', right: '-5px', bottom: '-5px', width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'white', color: colors.primary, border: '2px solid ' + colors.accent, cursor: 'pointer', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                ✎
-              </button>
-              {showPhotoMenu && (
-                <div style={{ position: 'absolute', top: '100px', left: '0', width: '160px', backgroundColor: 'white', borderRadius: '10px', boxShadow: '0 8px 22px rgba(0,0,0,0.25)', padding: '8px', zIndex: 100 }}>
-                  <label style={{ display: 'block', width: '100%', padding: '10px 12px', boxSizing: 'border-box', borderRadius: '8px', cursor: 'pointer', color: colors.primary, fontSize: '14px', backgroundColor: 'white' }}>
-                    Upload Photo
-                    <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: 'none' }} />
-                  </label>
-                  <button onClick={openCamera} style={{ width: '100%', padding: '10px 12px', border: 'none', borderRadius: '8px', cursor: 'pointer', color: colors.primary, fontSize: '14px', backgroundColor: 'white', textAlign: 'left' }}>Take Photo</button>
-                  <button onClick={() => { setViewingPhoto(true); setShowPhotoMenu(false) }} style={{ width: '100%', padding: '10px 12px', border: 'none', borderRadius: '8px', cursor: 'pointer', color: colors.primary, fontSize: '14px', backgroundColor: 'white', textAlign: 'left' }}>View Photo</button>
-                  <button onClick={handleDeletePhoto} style={{ width: '100%', padding: '10px 12px', border: 'none', borderRadius: '8px', cursor: 'pointer', color: 'red', fontSize: '14px', backgroundColor: 'white', textAlign: 'left' }}>Delete Photo</button>
-                </div>
-              )}
-            </div>
+            {/* Cover Banner */}
+            <div style={{
+              height: '130px',
+              background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)',
+              position: 'relative',
+            }} />
 
-            <div style={{ flex: 1 }}>
-              <h2 style={{ color: colors.primary, margin: '0 0 5px 0', fontSize: '22px' }}>
-                {currentUser?.firstName} {currentUser?.lastName}
-              </h2>
-              <p style={{ color: colors.secondaryText, margin: '0 0 20px 0', fontSize: '14px' }}>
-                {currentUser?.email}
-              </p>
+            {/* Avatar + Edit Button Row */}
+            <div style={{ padding: '0 30px 25px', position: 'relative' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '16px' }}>
 
-              {/* Major */}
-              <div style={{ marginBottom: '18px' }}>
-                <label style={{ color: colors.text, fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>Major</label>
-                {isEditing ? (
-                  <input value={form.major} onChange={e => setForm({ ...form, major: e.target.value })} placeholder="e.g. Computer Science" style={inputStyle} />
-                ) : (
-                  <p style={{ color: colors.text, margin: 0, fontSize: '14px' }}>{currentUser?.major || 'Not set - click Edit Profile to add'}</p>
-                )}
-              </div>
+                {/* Avatar */}
+                <div style={{ position: 'relative', marginTop: '-45px' }}>
+                  {profilePicture ? (
+                    <img
+                      src={profilePicture}
+                      alt="Profile"
+                      style={{ width: '90px', height: '90px', borderRadius: '50%', objectFit: 'cover', border: '4px solid ' + colors.card }}
+                    />
+                  ) : (
+                    <div style={{
+                      width: '90px', height: '90px', borderRadius: '50%',
+                      backgroundColor: colors.accent,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: '32px', fontWeight: 'bold', color: 'white',
+                      border: '4px solid ' + colors.card,
+                    }}>
+                      {currentUser?.firstName?.[0]}{currentUser?.lastName?.[0]}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => setShowPhotoMenu(!showPhotoMenu)}
+                    style={{
+                      position: 'absolute', right: '-2px', bottom: '2px',
+                      width: '26px', height: '26px', borderRadius: '50%',
+                      backgroundColor: colors.card, color: colors.primary,
+                      border: '1px solid ' + colors.border,
+                      cursor: 'pointer', fontSize: '13px',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    ✎
+                  </button>
 
-              {/* Bio */}
-              <div style={{ marginBottom: '18px' }}>
-                <label style={{ color: colors.text, fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>Bio</label>
-                {isEditing ? (
-                  <textarea value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} placeholder="Write a short bio about yourself" rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
-                ) : (
-                  <p style={{ color: colors.text, margin: 0, fontSize: '14px' }}>{currentUser?.bio || 'Not set - click Edit Profile to add'}</p>
-                )}
-              </div>
-
-              {/* LinkedIn */}
-              <div style={{ marginBottom: '18px' }}>
-                <label style={{ color: colors.text, fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>LinkedIn</label>
-                {isEditing ? (
-                  <input value={form.linkedIn} onChange={e => setForm({ ...form, linkedIn: e.target.value })} placeholder="https://linkedin.com/in/yourprofile" style={inputStyle} />
-                ) : (
-                  <p style={{ margin: 0, fontSize: '14px', color: currentUser?.linkedIn ? colors.accent : colors.secondaryText }}>
-                    {currentUser?.linkedIn || 'Not set - click Edit Profile to add'}
-                  </p>
-                )}
-              </div>
-
-              {/* Skills */}
-              <div>
-                <label style={{ color: colors.text, fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '8px' }}>Skills</label>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                  {(isEditing ? form.skills : currentUser?.skills || []).map((skill, i) => (
-                    <span key={i} style={{ backgroundColor: colors.background, color: colors.accent, padding: '4px 12px', borderRadius: '20px', fontSize: '13px', border: '1px solid ' + colors.border, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      {skill}
-                      {isEditing && (
-                        <span onClick={() => handleRemoveSkill(skill)} style={{ cursor: 'pointer', color: 'red', fontWeight: 'bold', fontSize: '12px' }}>x</span>
+                  {/* Photo Menu */}
+                  {showPhotoMenu && (
+                    <div style={{
+                      position: 'absolute', top: '100px', left: '0',
+                      width: '165px', backgroundColor: 'white', borderRadius: '10px',
+                      boxShadow: '0 8px 22px rgba(0,0,0,0.15)', padding: '6px', zIndex: 100,
+                      border: '1px solid ' + colors.border,
+                    }}>
+                      {[
+                        { label: 'Upload Photo', isLabel: true },
+                        { label: 'Take Photo', onClick: openCamera },
+                        { label: 'View Photo', onClick: () => { setViewingPhoto(true); setShowPhotoMenu(false) } },
+                        { label: 'Delete Photo', onClick: handleDeletePhoto, danger: true },
+                      ].map((item, i) =>
+                        item.isLabel ? (
+                          <label key={i} style={{ display: 'block', width: '100%', padding: '9px 12px', boxSizing: 'border-box', borderRadius: '6px', cursor: 'pointer', color: colors.primary, fontSize: '13px' }}
+                            onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.background}
+                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                          >
+                            {item.label}
+                            <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: 'none' }} />
+                          </label>
+                        ) : (
+                          <button key={i} onClick={item.onClick} style={{ width: '100%', padding: '9px 12px', border: 'none', borderRadius: '6px', cursor: 'pointer', color: item.danger ? '#C62828' : colors.primary, fontSize: '13px', backgroundColor: 'transparent', textAlign: 'left' }}
+                            onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.background}
+                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                          >
+                            {item.label}
+                          </button>
+                        )
                       )}
-                    </span>
-                  ))}
-                  {(isEditing ? form.skills : currentUser?.skills || []).length === 0 && (
-                    <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>
-                      {isEditing ? 'Add your skills below' : 'Not set - click Edit Profile to add'}
-                    </p>
+                    </div>
                   )}
                 </div>
-                {isEditing && (
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <input value={newSkill} onChange={e => setNewSkill(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddSkill()} placeholder="Type a skill and press Enter or click Add" style={{ ...inputStyle, flex: 1 }} />
-                    <button onClick={handleAddSkill} style={{ backgroundColor: colors.accent, color: 'white', border: 'none', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>Add</button>
+
+                {/* Edit / Save / Cancel */}
+                {!isEditing ? (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    style={{ backgroundColor: 'transparent', color: colors.primary, border: '1px solid ' + colors.primary, padding: '8px 18px', borderRadius: '20px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}
+                  >
+                    Edit Profile
+                  </button>
+                ) : (
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button onClick={handleSave} style={{ backgroundColor: colors.primary, color: 'white', border: 'none', padding: '8px 18px', borderRadius: '20px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}>
+                      Save
+                    </button>
+                    <button onClick={handleCancel} style={{ backgroundColor: 'transparent', color: colors.secondaryText, border: '1px solid ' + colors.border, padding: '8px 18px', borderRadius: '20px', cursor: 'pointer', fontSize: '13px' }}>
+                      Cancel
+                    </button>
                   </div>
                 )}
               </div>
+
+              {/* Name + Email + Major */}
+              <h2 style={{ color: colors.primary, margin: '0 0 3px 0', fontSize: '22px', fontWeight: 'bold' }}>
+                {currentUser?.firstName} {currentUser?.lastName}
+              </h2>
+
+              {isEditing ? (
+                <input
+                  value={form.major}
+                  onChange={e => setForm({ ...form, major: e.target.value })}
+                  placeholder="e.g. Media Engineering and Technology"
+                  style={{ ...inputStyle, marginTop: '8px', marginBottom: '8px' }}
+                />
+              ) : (
+                <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px', fontWeight: '500' }}>
+                  {currentUser?.major || 'Add your major'}
+                </p>
+              )}
+
+              <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>
+                {currentUser?.email} • German University in Cairo
+              </p>
+
+              {/* LinkedIn Link - FIXED: added missing <a tag */}
+              {!isEditing && currentUser?.linkedIn && (
+                <a
+                  href={currentUser.linkedIn}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: colors.accent, fontSize: '13px', display: 'inline-block', marginTop: '8px', textDecoration: 'none', fontWeight: 'bold' }}
+                >
+                  LinkedIn Profile →
+                </a>
+              )}
+              {isEditing && (
+                <input
+                  value={form.linkedIn}
+                  onChange={e => setForm({ ...form, linkedIn: e.target.value })}
+                  placeholder="https://linkedin.com/in/yourprofile"
+                  style={{ ...inputStyle, marginTop: '8px' }}
+                />
+              )}
             </div>
           </div>
-        </div>
 
-        {/* Public Projects */}
-        <div>
-          <h2 style={{ color: colors.primary, fontSize: '20px', marginBottom: '15px' }}>
-            Public Projects ({publicProjects.length})
-          </h2>
-          {publicProjects.length === 0 ? (
-            <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '40px', textAlign: 'center', color: colors.secondaryText, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-              <p style={{ fontSize: '16px', marginBottom: '10px' }}>No projects on your portfolio yet!</p>
-              <p style={{ fontSize: '13px' }}>Go to My Projects, make a project public and click "Add to Portfolio".</p>
+          {/* ── BIO ── */}
+          <div style={sectionStyle}>
+            <h3 style={{ color: colors.primary, margin: '0 0 12px 0', fontSize: '16px', fontWeight: 'bold' }}>About</h3>
+            {isEditing ? (
+              <textarea
+                value={form.bio}
+                onChange={e => setForm({ ...form, bio: e.target.value })}
+                placeholder="Write a short bio about yourself — your interests, experience, and goals..."
+                rows={4}
+                style={{ ...inputStyle, resize: 'vertical' }}
+              />
+            ) : (
+              <p style={{ color: currentUser?.bio ? colors.text : colors.secondaryText, margin: 0, fontSize: '14px', lineHeight: '1.6', fontStyle: currentUser?.bio ? 'normal' : 'italic' }}>
+                {currentUser?.bio || 'Add a bio to tell others about yourself'}
+              </p>
+            )}
+          </div>
+
+          {/* ── SKILLS ── */}
+          <div style={sectionStyle}>
+            <h3 style={{ color: colors.primary, margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>Skills</h3>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: isEditing ? '12px' : '0' }}>
+              {(isEditing ? form.skills : currentUser?.skills || []).map((skill, i) => (
+                <span key={i} style={{
+                  backgroundColor: colors.background,
+                  color: colors.primary,
+                  padding: '5px 14px',
+                  borderRadius: '20px',
+                  fontSize: '13px',
+                  border: '1px solid ' + colors.border,
+                  display: 'flex', alignItems: 'center', gap: '6px',
+                  fontWeight: '500',
+                }}>
+                  {skill}
+                  {isEditing && (
+                    <span onClick={() => handleRemoveSkill(skill)} style={{ cursor: 'pointer', color: '#C62828', fontWeight: 'bold', fontSize: '12px' }}>×</span>
+                  )}
+                </span>
+              ))}
+              {(isEditing ? form.skills : currentUser?.skills || []).length === 0 && (
+                <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>
+                  {isEditing ? 'Add skills below' : 'No skills added yet'}
+                </p>
+              )}
+            </div>
+            {isEditing && (
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  value={newSkill}
+                  onChange={e => setNewSkill(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleAddSkill()}
+                  placeholder="e.g. React, Python, SQL — press Enter or click Add"
+                  style={{ ...inputStyle, flex: 1 }}
+                />
+                <button
+                  onClick={handleAddSkill}
+                  style={{ backgroundColor: colors.primary, color: 'white', border: 'none', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}
+                >
+                  Add
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* ── PROJECTS ── */}
+          <div style={sectionStyle}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ color: colors.primary, margin: 0, fontSize: '16px', fontWeight: 'bold' }}>
+                Featured Projects
+                <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
+                  ({publicProjects.length})
+                </span>
+              </h3>
               <button
                 onClick={() => navigate('/student/projects')}
-                style={{ backgroundColor: colors.accent, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', marginTop: '10px' }}
+                style={{ backgroundColor: 'transparent', color: colors.accent, border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}
               >
-                Go to My Projects
+                Manage Projects →
               </button>
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-              {publicProjects.map(project => (
-                <div key={project.id} style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '20px 25px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div onClick={() => navigate('/student/project/' + project.id)} style={{ cursor: 'pointer', flex: 1 }}>
-                    <h3 style={{ color: colors.primary, margin: '0 0 5px 0', fontSize: '16px' }}>{project.title}</h3>
-                    <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '13px' }}>{project.course}</p>
-                    <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px' }}>{project.description}</p>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      {project.programmingLanguages.map((lang, i) => (
-                        <span key={i} style={{ backgroundColor: colors.background, color: colors.accent, padding: '2px 10px', borderRadius: '20px', fontSize: '12px', border: '1px solid ' + colors.border }}>
-                          {lang}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px', marginLeft: '20px', flexShrink: 0 }}>
-                    {project.rating > 0 && (
-                      <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '18px', fontWeight: 'bold', color: colors.accent }}>{project.rating}/5</div>
-                        <div style={{ fontSize: '12px', color: colors.secondaryText }}>Rating</div>
+
+            {publicProjects.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '30px 0', borderTop: '1px solid ' + colors.border }}>
+                <p style={{ color: colors.secondaryText, fontSize: '14px', margin: '0 0 12px 0' }}>
+                  No featured projects yet
+                </p>
+                <p style={{ color: colors.secondaryText, fontSize: '13px', margin: '0 0 15px 0' }}>
+                  Go to My Projects, make a project public and click "Add to Portfolio"
+                </p>
+                <button
+                  onClick={() => navigate('/student/projects')}
+                  style={{ backgroundColor: colors.primary, color: 'white', border: 'none', padding: '9px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}
+                >
+                  Go to My Projects
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                {publicProjects.map((project, index) => (
+                  <div
+                    key={project.id}
+                    style={{
+                      padding: '18px 0',
+                      borderTop: index === 0 ? '1px solid ' + colors.border : '1px solid ' + colors.border,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      gap: '20px',
+                    }}
+                  >
+                    <div
+                      onClick={() => navigate('/student/project/' + project.id)}
+                      style={{ cursor: 'pointer', flex: 1 }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+                        <h4 style={{ color: colors.primary, margin: 0, fontSize: '15px', fontWeight: 'bold' }}>
+                          {project.title}
+                        </h4>
+                        {project.isBachelorProject && (
+                          <span style={{ backgroundColor: '#EDE7F6', color: '#4527A0', padding: '1px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                            Bachelor
+                          </span>
+                        )}
+                        {project.rating > 0 && (
+                          <span style={{ color: colors.accent, fontSize: '13px', fontWeight: 'bold' }}>
+                            ⭐ {project.rating}/5
+                          </span>
+                        )}
                       </div>
-                    )}
+                      <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '12px' }}>
+                        {project.course}
+                      </p>
+                      <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px', lineHeight: '1.5' }}>
+                        {project.description}
+                      </p>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        {project.programmingLanguages.map((lang, i) => (
+                          <span key={i} style={{ backgroundColor: colors.background, color: colors.secondaryText, padding: '2px 10px', borderRadius: '12px', fontSize: '12px', border: '1px solid ' + colors.border }}>
+                            {lang}
+                          </span>
+                        ))}
+                        {project.githubLink && (
+                          <a
+                            href={project.githubLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={e => e.stopPropagation()}
+                            style={{ color: colors.accent, fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', marginLeft: '4px' }}
+                          >
+                            GitHub →
+                          </a>
+                        )}
+                        {project.demoVideo && (
+                          <a
+                            href={project.demoVideo}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={e => e.stopPropagation()}
+                            style={{ color: colors.accent, fontSize: '12px', fontWeight: 'bold', textDecoration: 'none' }}
+                          >
+                            Demo →
+                          </a>
+                        )}
+                      </div>
+                    </div>
                     <button
                       onClick={() => updateProject(project.id, { showOnPortfolio: false })}
-                      style={{ backgroundColor: '#FFEBEE', color: '#C62828', border: 'none', padding: '6px 14px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}
+                      style={{ backgroundColor: 'transparent', color: colors.secondaryText, border: '1px solid ' + colors.border, padding: '5px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', flexShrink: 0, whiteSpace: 'nowrap' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#C62828'; e.currentTarget.style.borderColor = '#C62828' }}
+                      onMouseLeave={e => { e.currentTarget.style.color = colors.secondaryText; e.currentTarget.style.borderColor = colors.border }}
                     >
-                      Remove from Portfolio
+                      Remove
                     </button>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                ))}
+              </div>
+            )}
+          </div>
 
+        </div>
       </div>
 
       {/* View Photo Modal */}
       {viewingPhoto && (
         <div onClick={() => setViewingPhoto(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div onClick={e => e.stopPropagation()} style={{ backgroundColor: 'white', borderRadius: '14px', padding: '24px', width: '360px', textAlign: 'center', position: 'relative' }}>
-            <button onClick={() => setViewingPhoto(false)} style={{ position: 'absolute', top: '10px', right: '12px', border: 'none', backgroundColor: 'transparent', fontSize: '26px', cursor: 'pointer' }}>x</button>
-            <h2 style={{ color: colors.primary, marginBottom: '18px' }}>Profile Picture</h2>
+            <button onClick={() => setViewingPhoto(false)} style={{ position: 'absolute', top: '10px', right: '12px', border: 'none', backgroundColor: 'transparent', fontSize: '22px', cursor: 'pointer', color: colors.secondaryText }}>✕</button>
+            <h2 style={{ color: colors.primary, marginBottom: '18px', fontSize: '18px' }}>Profile Photo</h2>
             {profilePicture ? (
               <img src={profilePicture} alt="Profile" style={{ width: '220px', height: '220px', borderRadius: '50%', objectFit: 'cover', border: '3px solid ' + colors.accent }} />
             ) : (
@@ -374,10 +501,12 @@ function StudentPortfolioPage() {
       {showCamera && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: 'white', borderRadius: '14px', padding: '24px', width: '480px', textAlign: 'center', position: 'relative' }}>
-            <button onClick={closeCamera} style={{ position: 'absolute', top: '10px', right: '12px', border: 'none', backgroundColor: 'transparent', fontSize: '26px', cursor: 'pointer' }}>x</button>
-            <h2 style={{ color: colors.primary, marginBottom: '18px' }}>Take Profile Photo</h2>
-            <video id="student-camera-video" autoPlay playsInline style={{ width: '100%', maxHeight: '320px', borderRadius: '12px', backgroundColor: 'black', objectFit: 'cover', marginBottom: '18px' }} />
-            <button onClick={capturePhoto} style={{ border: 'none', backgroundColor: colors.accent, color: 'white', padding: '12px 20px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Capture Photo</button>
+            <button onClick={closeCamera} style={{ position: 'absolute', top: '10px', right: '12px', border: 'none', backgroundColor: 'transparent', fontSize: '22px', cursor: 'pointer', color: colors.secondaryText }}>✕</button>
+            <h2 style={{ color: colors.primary, marginBottom: '18px', fontSize: '18px' }}>Take Profile Photo</h2>
+            <video id="student-camera-video" autoPlay playsInline style={{ width: '100%', maxHeight: '300px', borderRadius: '12px', backgroundColor: 'black', objectFit: 'cover', marginBottom: '18px' }} />
+            <button onClick={capturePhoto} style={{ border: 'none', backgroundColor: colors.accent, color: 'white', padding: '12px 24px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}>
+              Capture Photo
+            </button>
           </div>
         </div>
       )}

@@ -26,7 +26,7 @@ function RegisterEmployerPage() {
       return
     }
     if (!file) {
-      setError('Please upload your company certificate')
+      setError('Please upload your company tax certificate')
       return
     }
     const success = register({
@@ -46,7 +46,7 @@ function RegisterEmployerPage() {
 
   const inputStyle = {
     width: '100%', padding: '12px 15px', borderRadius: '8px',
-    border: `1px solid ${colors.border}`, backgroundColor: colors.background,
+    border: '1px solid ' + colors.border, backgroundColor: colors.background,
     color: colors.text, fontSize: '14px', outline: 'none',
     boxSizing: 'border-box', marginBottom: '16px',
   }
@@ -57,69 +57,116 @@ function RegisterEmployerPage() {
   }
 
   return (
-    <div style={{
-      minHeight: '100vh', backgroundColor: colors.background,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px',
-    }}>
+    <div style={{ minHeight: '100vh', backgroundColor: colors.background }}>
+
+      {/* Top Bar */}
       <div style={{
-        backgroundColor: colors.card, padding: '50px 40px', borderRadius: '12px',
-        width: '100%', maxWidth: '450px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        padding: '16px 30px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderBottom: '1px solid ' + colors.border,
+        backgroundColor: colors.card,
       }}>
-
-        <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <div style={{ fontSize: '35px' }}>🏢</div>
-          <h2 style={{ color: colors.primary, marginTop: '10px' }}>Employer Registration</h2>
-          <p style={{ color: colors.secondaryText, fontSize: '13px' }}>Register your company on GUCHub</p>
-        </div>
-
-        <label style={labelStyle}>Company Name</label>
-        <input name="companyName" placeholder="Enter your company name" value={form.companyName} onChange={handleChange} style={inputStyle} />
-
-        <label style={labelStyle}>Company Email</label>
-        <input name="email" type="email" placeholder="hr@yourcompany.com" value={form.email} onChange={handleChange} style={inputStyle} />
-
-        <label style={labelStyle}>Password</label>
-        <input name="password" type="password" placeholder="Enter your password" value={form.password} onChange={handleChange} style={inputStyle} />
-
-        <label style={labelStyle}>Confirm Password</label>
-        <input name="confirmPassword" type="password" placeholder="Confirm your password" value={form.confirmPassword} onChange={handleChange} style={inputStyle} />
-
-        <label style={labelStyle}>Tax Certificate (PDF)</label>
-        <input
-          type="file"
-          accept=".pdf"
-          onChange={e => setFile(e.target.files[0])}
-          style={{ ...inputStyle, padding: '10px' }}
-        />
-        {file && <p style={{ color: 'green', fontSize: '12px', marginTop: '-10px', marginBottom: '10px' }}>✓ {file.name} uploaded</p>}
-
-        {error && <p style={{ color: 'red', fontSize: '13px', marginBottom: '15px', textAlign: 'center' }}>{error}</p>}
-
-        <button onClick={handleRegister} style={{
-          width: '100%', padding: '13px', backgroundColor: colors.primary,
-          color: colors.white, border: 'none', borderRadius: '8px',
-          fontSize: '15px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '15px',
-        }}>
-          Register
+        <span
+          onClick={() => navigate('/')}
+          style={{ color: colors.primary, fontWeight: 'bold', fontSize: '20px', cursor: 'pointer' }}
+        >
+          GUCHub
+        </span>
+        <button
+          onClick={() => navigate('/')}
+          style={{
+            backgroundColor: 'transparent',
+            color: colors.secondaryText,
+            border: '1px solid ' + colors.border,
+            padding: '7px 16px',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontSize: '13px',
+          }}
+        >
+          ← Back to Home
         </button>
+      </div>
 
-        <p style={{ textAlign: 'center', color: colors.secondaryText, fontSize: '13px' }}>
-          Your account will be reviewed by an admin before activation.
-        </p>
+      {/* Form */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        minHeight: 'calc(100vh - 57px)', padding: '40px 20px',
+      }}>
+        <div style={{
+          backgroundColor: colors.card, padding: '50px 40px', borderRadius: '12px',
+          width: '100%', maxWidth: '450px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}>
 
-        <p style={{ textAlign: 'center', marginTop: '10px', color: colors.secondaryText, fontSize: '14px' }}>
-          Already have an account?{' '}
-          <span onClick={() => navigate('/login')} style={{ color: colors.accent, fontWeight: 'bold', cursor: 'pointer' }}>
-            Login
-          </span>
-        </p>
+          <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+            <h2 style={{ color: colors.primary, margin: '0 0 8px 0', fontSize: '24px' }}>Employer Registration</h2>
+            <p style={{ color: colors.secondaryText, fontSize: '13px', margin: 0 }}>Register your company on GUCHub</p>
+          </div>
 
-        <p style={{ textAlign: 'center', marginTop: '10px' }}>
-          <span onClick={() => navigate('/register')} style={{ color: colors.secondaryText, fontSize: '13px', cursor: 'pointer' }}>
-            ← Back to role selection
-          </span>
-        </p>
+          <label style={labelStyle}>Company Name</label>
+          <input name="companyName" placeholder="e.g. Microsoft Egypt" value={form.companyName} onChange={handleChange} style={inputStyle} />
 
+          <label style={labelStyle}>Company Email</label>
+          <input name="email" type="email" placeholder="hr@yourcompany.com" value={form.email} onChange={handleChange} style={inputStyle} />
+
+          <label style={labelStyle}>Password</label>
+          <input name="password" type="password" placeholder="Create a password" value={form.password} onChange={handleChange} style={inputStyle} />
+
+          <label style={labelStyle}>Confirm Password</label>
+          <input name="confirmPassword" type="password" placeholder="Repeat your password" value={form.confirmPassword} onChange={handleChange} style={inputStyle} />
+
+          <label style={labelStyle}>Tax Certificate (PDF)</label>
+          <input
+            type="file"
+            accept=".pdf"
+            onChange={e => setFile(e.target.files[0])}
+            style={{ ...inputStyle, padding: '10px' }}
+          />
+          <p style={{ color: colors.secondaryText, fontSize: '12px', marginTop: '-12px', marginBottom: '16px' }}>
+            Upload your company tax certificate as PDF
+          </p>
+          {file && (
+            <p style={{ color: '#2C7A4B', fontSize: '12px', marginTop: '-12px', marginBottom: '16px', fontWeight: 'bold' }}>
+              ✓ {file.name} uploaded
+            </p>
+          )}
+
+          <div style={{ backgroundColor: '#FFF8F0', borderRadius: '8px', padding: '12px 15px', marginBottom: '20px', border: '1px solid ' + colors.border }}>
+            <p style={{ color: colors.secondaryText, fontSize: '13px', margin: 0 }}>
+              Your account will be reviewed by an administrator before activation. You will be notified once approved.
+            </p>
+          </div>
+
+          {error && (
+            <p style={{ color: '#C62828', fontSize: '13px', marginBottom: '15px', textAlign: 'center' }}>{error}</p>
+          )}
+
+          <button onClick={handleRegister} style={{
+            width: '100%', padding: '13px', backgroundColor: colors.primary,
+            color: 'white', border: 'none', borderRadius: '8px',
+            fontSize: '15px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '20px',
+          }}>
+            Submit Registration
+          </button>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span
+              onClick={() => navigate('/register')}
+              style={{ color: colors.secondaryText, fontSize: '13px', cursor: 'pointer' }}
+            >
+              ← Back to role selection
+            </span>
+            <span style={{ color: colors.secondaryText, fontSize: '13px' }}>
+              Already have an account?{' '}
+              <span onClick={() => navigate('/login')} style={{ color: colors.accent, fontWeight: 'bold', cursor: 'pointer' }}>
+                Login
+              </span>
+            </span>
+          </div>
+
+        </div>
       </div>
     </div>
   )
