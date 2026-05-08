@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 
 function AdminDashboard() {
   const { users, currentUser, createAdminAccount } = useAuth()
-
+  const navigate = useNavigate()
   const [selectedSection, setSelectedSection] = useState('Home')
   const [adminSearchQuery, setAdminSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
@@ -798,7 +799,15 @@ const stats = [
           ].map(item => (
             <div
               key={item}
-              onClick={() => setSelectedSection(item)}
+
+              onClick={() => {
+                 if (item === 'Search') {
+                      navigate('/admin/search')
+                } else {
+                  setSelectedSection(item)
+                 }
+              }}
+              
               style={selectedSection === item ? menuItemActiveStyle : menuItemStyle}
             >
               {item}
@@ -1551,60 +1560,8 @@ const stats = [
           </div>
         )}
 
-        {selectedSection === 'Search' && (
-  <div style={cardStyle}>
-    <h2 style={sectionTitleStyle}>Search</h2>
+     
 
-    <p style={sectionSubtitleStyle}>
-      Search users, courses, and flagged projects on the admin platform.
-    </p>
-
-    <input
-      type="text"
-      placeholder="Search users, courses, projects..."
-      value={adminSearchQuery}
-      onChange={(e) => setAdminSearchQuery(e.target.value)}
-      style={inputStyle}
-    />
-
-    {adminSearchQuery.trim() === '' && (
-      <p style={emptyTextStyle}>
-        Start typing to search. Example: CSEN, Sara, student, project, active.
-      </p>
-    )}
-
-    {adminSearchQuery.trim() !== '' && (
-      <>
-        <p style={sectionSubtitleStyle}>
-          <strong>{adminSearchResults.length}</strong> result
-          {adminSearchResults.length !== 1 ? 's' : ''} found
-        </p>
-
-        {adminSearchResults.length === 0 ? (
-          <p style={emptyTextStyle}>No results found.</p>
-        ) : (
-          <div style={searchResultsListStyle}>
-            {adminSearchResults.map(result => (
-              <div
-                key={`${result.type}-${result.id}`}
-                style={searchResultCardStyle}
-                onClick={result.action}
-              >
-                <div>
-                  <span style={searchResultTypeStyle}>{result.type}</span>
-                  <h3 style={searchResultTitleStyle}>{result.title}</h3>
-                  <p style={searchResultSubtitleStyle}>{result.subtitle}</p>
-                </div>
-
-                <span style={searchResultArrowStyle}>›</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </>
-    )}
-  </div>
-)}
 
         {selectedSection === 'Notifications' && (
           <div style={cardStyle}>
