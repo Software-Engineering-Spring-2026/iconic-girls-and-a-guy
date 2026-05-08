@@ -18,6 +18,7 @@ function StudentSidebar({ isOpen, setIsOpen }) {
     { label: 'My Projects', path: '/student/projects' },
     { label: 'Invitations', path: '/student/invitations', badge: pendingInvitations },
     { label: 'Notifications', path: '/student/notifications', badge: unreadNotifs },
+    { label: 'Messages', path: '/student/messages' },
     { label: 'Statistics', path: '/student/statistics' },
   ]
 
