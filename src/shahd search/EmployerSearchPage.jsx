@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { allProjects, allPortfolios, allInstructors, allCourses, allMajors } from '../data/searchDummyData'
 
@@ -7,8 +8,19 @@ const avatarColors = ['#C17F3E', '#2C7A4B', '#3F51B5', '#8E44AD', '#C0392B', '#1
 const getInitials = (name) => name.replace('Dr. ', '').replace('Eng. ', '').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
 const renderStars = (rating) => '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating))
 
+const navItems = [
+  { label: 'Home', path: '/employer-dashboard' },
+  { label: 'Company Profile', path: '/employer-dashboard' },
+  { label: 'My Internships', path: '/employer-dashboard' },
+  { label: 'Applications', path: '/employer-dashboard' },
+  { label: 'Search', path: '/employer/search' },
+  { label: 'Favorites', path: '/employer/favorites' },
+  { label: 'Notifications', path: '/employer-dashboard' },
+]
+
 function EmployerSearchPage() {
   const { currentUser } = useAuth()
+  const navigate = useNavigate()
   const companyName = currentUser?.companyName || 'Employer'
   const companyInitial = companyName.charAt(0).toUpperCase()
   const [activeTab, setActiveTab] = useState('projects')
@@ -65,25 +77,31 @@ function EmployerSearchPage() {
     return matchesSearch && matchesCourse
   })
 
-  const menuItems = ['Home', 'Company Profile', 'My Internships', 'Applications', 'Search', 'Notifications']
+  const sidebar = (
+    <aside style={sidebarStyle}>
+      <h1 style={logoStyle}>GUCHub</h1>
+      <div style={profileBoxStyle}>
+        <div style={avatarBoxStyle}>{companyInitial}</div>
+        <div>
+          <h3 style={profileNameStyle}>{companyName}</h3>
+          <p style={profileRoleStyle}>Employer</p>
+        </div>
+      </div>
+      <nav style={menuStyle}>
+        {navItems.map(item => (
+          <button key={item.label} type="button"
+            onClick={() => navigate(item.path)}
+            style={item.label === 'Search' ? activeMenuStyle : menuItemStyle}>
+            {item.label}
+          </button>
+        ))}
+      </nav>
+    </aside>
+  )
 
   const layout = (children) => (
     <div style={pageStyle}>
-      <aside style={sidebarStyle}>
-        <h1 style={logoStyle}>GUCHub</h1>
-        <div style={profileBoxStyle}>
-          <div style={avatarBoxStyle}>{companyInitial}</div>
-          <div>
-            <h3 style={profileNameStyle}>{companyName}</h3>
-            <p style={profileRoleStyle}>Employer</p>
-          </div>
-        </div>
-        <nav style={menuStyle}>
-          {menuItems.map(item => (
-            <button key={item} type="button" style={item === 'Search' ? activeMenuStyle : menuItemStyle}>{item}</button>
-          ))}
-        </nav>
-      </aside>
+      {sidebar}
       <main style={mainStyle}>
         <div style={topBarStyle}></div>
         {children}

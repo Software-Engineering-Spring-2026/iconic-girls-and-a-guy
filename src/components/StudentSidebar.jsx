@@ -13,13 +13,14 @@ function StudentSidebar({ isOpen, setIsOpen }) {
   const pendingInvitations = invitations.filter(i => i.status === 'pending').length
 
   const menuItems = [
-    { label: 'Home', path: '/student/dashboard' },
-    { label: 'My Portfolio', path: '/student/portfolio' },
-    { label: 'My Projects', path: '/student/projects' },
-    { label: 'Invitations', path: '/student/invitations', badge: pendingInvitations },
-    { label: 'Notifications', path: '/student/notifications', badge: unreadNotifs },
-    { label: 'Statistics', path: '/student/statistics' },
-  ]
+  { label: 'Home', path: '/student/dashboard' },
+  { label: 'My Portfolio', path: '/student/portfolio' },
+  { label: 'My Projects', path: '/student/projects' },
+  { label: 'Search', path: '/student/search' },
+  { label: 'Invitations', path: '/student/invitations', badge: pendingInvitations },
+  { label: 'Notifications', path: '/student/notifications', badge: unreadNotifs },
+  { label: 'Statistics', path: '/student/statistics' },
+]
 
   const handleLogout = () => {
     logout()

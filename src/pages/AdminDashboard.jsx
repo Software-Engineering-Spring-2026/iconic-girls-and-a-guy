@@ -5,6 +5,7 @@ function AdminDashboard() {
   const { users, currentUser, createAdminAccount } = useAuth()
 
   const [selectedSection, setSelectedSection] = useState('Home')
+  const [adminSearchQuery, setAdminSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
   const [moderationFilter, setModerationFilter] = useState('all')
   const [notificationFilter, setNotificationFilter] = useState('all')
@@ -331,9 +332,71 @@ function AdminDashboard() {
   const unreadNotificationsCount = notifications.filter(notification => notification.unread).length
 
   const totalProjectsCount = flaggedProjects.length
-  const totalCoursesCount = courses.length
+const totalCoursesCount = courses.length
 
-  const stats = [
+const adminSearchText = adminSearchQuery.toLowerCase().trim()
+
+const adminSearchResults = [
+  ...users
+    .filter(user => {
+      const name =
+        user.role === 'employer'
+          ? user.companyName || ''
+          : `${user.firstName || ''} ${user.lastName || ''}`
+
+      return (
+        name.toLowerCase().includes(adminSearchText) ||
+        user.email?.toLowerCase().includes(adminSearchText) ||
+        user.role?.toLowerCase().includes(adminSearchText)
+      )
+    })
+    .map(user => ({
+      id: user.email,
+      type: 'User',
+      title:
+        user.role === 'employer'
+          ? user.companyName || 'Unnamed Company'
+          : `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Unnamed User',
+      subtitle: `${user.email} · ${user.role}`,
+      action: () => setSelectedSection('Users'),
+    })),
+
+  ...courses
+    .filter(course => {
+      return (
+        course.code.toLowerCase().includes(adminSearchText) ||
+        course.name.toLowerCase().includes(adminSearchText) ||
+        course.department.toLowerCase().includes(adminSearchText) ||
+        course.instructorEmail.toLowerCase().includes(adminSearchText)
+      )
+    })
+    .map(course => ({
+      id: course.id,
+      type: 'Course',
+      title: `${course.code} - ${course.name}`,
+      subtitle: `${course.department} · ${course.instructorEmail || 'No instructor assigned'}`,
+      action: () => setSelectedSection('Courses'),
+    })),
+
+  ...flaggedProjects
+    .filter(project => {
+      return (
+        project.title.toLowerCase().includes(adminSearchText) ||
+        project.studentName.toLowerCase().includes(adminSearchText) ||
+        project.flagReason.toLowerCase().includes(adminSearchText) ||
+        project.projectStatus.toLowerCase().includes(adminSearchText)
+      )
+    })
+    .map(project => ({
+      id: project.id,
+      type: 'Project',
+      title: project.title,
+      subtitle: `${project.studentName} · ${project.projectStatus} · ${project.flagReason}`,
+      action: () => setSelectedSection('Project Moderation'),
+    })),
+].filter(result => adminSearchText !== '')
+
+const stats = [
     { title: 'Total Users', value: users.length },
     { title: 'Employers', value: employers.length },
     { title: 'Students', value: students.length },
@@ -365,6 +428,10 @@ function AdminDashboard() {
 
     if (selectedSection === 'Project Moderation') {
       return 'View flagged projects, view student appeals, and activate or deactivate projects.'
+    }
+
+    if (selectedSection === 'Search') {
+      return 'Search across projects, portfolios, and instructors on the platform.'
     }
 
     if (selectedSection === 'Notifications') {
@@ -725,6 +792,7 @@ function AdminDashboard() {
             'Courses',
             'Instructor Requests',
             'Project Moderation',
+            'Search',
             'Notifications',
             'Settings',
           ].map(item => (
@@ -1482,6 +1550,61 @@ function AdminDashboard() {
             )}
           </div>
         )}
+
+        {selectedSection === 'Search' && (
+  <div style={cardStyle}>
+    <h2 style={sectionTitleStyle}>Search</h2>
+
+    <p style={sectionSubtitleStyle}>
+      Search users, courses, and flagged projects on the admin platform.
+    </p>
+
+    <input
+      type="text"
+      placeholder="Search users, courses, projects..."
+      value={adminSearchQuery}
+      onChange={(e) => setAdminSearchQuery(e.target.value)}
+      style={inputStyle}
+    />
+
+    {adminSearchQuery.trim() === '' && (
+      <p style={emptyTextStyle}>
+        Start typing to search. Example: CSEN, Sara, student, project, active.
+      </p>
+    )}
+
+    {adminSearchQuery.trim() !== '' && (
+      <>
+        <p style={sectionSubtitleStyle}>
+          <strong>{adminSearchResults.length}</strong> result
+          {adminSearchResults.length !== 1 ? 's' : ''} found
+        </p>
+
+        {adminSearchResults.length === 0 ? (
+          <p style={emptyTextStyle}>No results found.</p>
+        ) : (
+          <div style={searchResultsListStyle}>
+            {adminSearchResults.map(result => (
+              <div
+                key={`${result.type}-${result.id}`}
+                style={searchResultCardStyle}
+                onClick={result.action}
+              >
+                <div>
+                  <span style={searchResultTypeStyle}>{result.type}</span>
+                  <h3 style={searchResultTitleStyle}>{result.title}</h3>
+                  <p style={searchResultSubtitleStyle}>{result.subtitle}</p>
+                </div>
+
+                <span style={searchResultArrowStyle}>›</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </>
+    )}
+  </div>
+)}
 
         {selectedSection === 'Notifications' && (
           <div style={cardStyle}>
@@ -2300,4 +2423,50 @@ const emptyTextStyle = {
   fontSize: '14px',
 }
 
+const searchResultsListStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  marginTop: '16px',
+}
+
+const searchResultCardStyle = {
+  backgroundColor: '#F8F4EE',
+  border: '1px solid #E0D5C5',
+  borderRadius: '10px',
+  padding: '14px',
+  cursor: 'pointer',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+}
+
+const searchResultTypeStyle = {
+  display: 'inline-block',
+  backgroundColor: '#C17F3E',
+  color: '#FFFFFF',
+  padding: '4px 9px',
+  borderRadius: '20px',
+  fontSize: '11px',
+  fontWeight: 'bold',
+  marginBottom: '6px',
+}
+
+const searchResultTitleStyle = {
+  color: '#4B2A16',
+  margin: '4px 0',
+  fontSize: '16px',
+}
+
+const searchResultSubtitleStyle = {
+  color: '#6B5B4E',
+  margin: 0,
+  fontSize: '13px',
+}
+
+const searchResultArrowStyle = {
+  color: '#C17F3E',
+  fontSize: '26px',
+  fontWeight: 'bold',
+}
 export default AdminDashboard
