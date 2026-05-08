@@ -18,9 +18,19 @@ import ProjectDetailsPage from './pages/student/ProjectDetails'
 import NotificationsPage from './pages/student/Notifications'
 import InvitationsPage from './pages/student/Invitations'
 import StatisticsPage from './pages/student/Statistics'
+
 import InstructorDashboard from './pages/InstructorDashboard.jsx'
 import AdminDashboard from './pages/AdminDashboard'
 import EmployerDashboard from './pages/EmployerDashboard'
+
+import StudentSearchPage from './pages/StudentSearchPage'
+import EmployerSearchPage from './pages/EmployerSearchPage'
+import AdminSearchPage from './pages/AdminSearchPage'
+import InstructorSearchPage from './pages/InstructorSearchPage'
+import StudentInternshipsPage from './pages/StudentInternshipsPage'
+import StudentFavoritesPage from './pages/StudentFavoritesPage'
+import EmployerFavoritesPage from './pages/EmployerFavoritesPage'
+import StudentRecommendedPage from './pages/StudentRecommendedPage'
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -67,8 +77,6 @@ function LandingPage() {
 
   return (
     <div style={{ backgroundColor: colors.background, minHeight: '100vh' }}>
-
-      {/* Hero Section */}
       <div style={{
         background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)',
         padding: '80px 60px',
@@ -87,6 +95,7 @@ function LandingPage() {
           }}>
             The GUC Project Portfolio Platform
           </div>
+
           <h1 style={{
             color: 'white',
             fontSize: '48px',
@@ -97,6 +106,7 @@ function LandingPage() {
             Showcase your work.<br />
             <span style={{ color: colors.accent }}>Get discovered.</span>
           </h1>
+
           <p style={{
             color: 'rgba(255,255,255,0.75)',
             fontSize: '18px',
@@ -106,6 +116,7 @@ function LandingPage() {
             GUCHub is the central platform for GUC students to showcase their projects,
             collaborate with peers, and connect with employers — all in one place.
           </p>
+
           <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
               onClick={() => navigate('/register')}
@@ -122,6 +133,7 @@ function LandingPage() {
             >
               Get Started for Free
             </button>
+
             <button
               onClick={() => navigate('/login')}
               style={{
@@ -140,7 +152,6 @@ function LandingPage() {
         </div>
       </div>
 
-      {/* Stats Bar */}
       <div style={{
         backgroundColor: colors.card,
         padding: '30px 60px',
@@ -167,7 +178,6 @@ function LandingPage() {
         </div>
       </div>
 
-      {/* Features Section */}
       <div style={{ padding: '80px 60px' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '50px' }}>
@@ -178,6 +188,7 @@ function LandingPage() {
               Built specifically for GUC students, instructors, and employers
             </p>
           </div>
+
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
@@ -206,8 +217,12 @@ function LandingPage() {
         </div>
       </div>
 
-      {/* How It Works */}
-      <div style={{ backgroundColor: colors.card, padding: '80px 60px', borderTop: '1px solid ' + colors.border, borderBottom: '1px solid ' + colors.border }}>
+      <div style={{
+        backgroundColor: colors.card,
+        padding: '80px 60px',
+        borderTop: '1px solid ' + colors.border,
+        borderBottom: '1px solid ' + colors.border,
+      }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '50px' }}>
             <h2 style={{ color: colors.primary, fontSize: '32px', margin: '0 0 12px 0' }}>
@@ -217,6 +232,7 @@ function LandingPage() {
               Get up and running in minutes
             </p>
           </div>
+
           <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap', justifyContent: 'center' }}>
             {steps.map((step, i) => (
               <div key={i} style={{ flex: 1, minWidth: '220px', textAlign: 'center' }}>
@@ -247,7 +263,6 @@ function LandingPage() {
         </div>
       </div>
 
-      {/* Who is it for */}
       <div style={{ padding: '80px 60px' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '50px' }}>
@@ -255,6 +270,7 @@ function LandingPage() {
               Built for everyone at GUC
             </h2>
           </div>
+
           <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
             {[
               {
@@ -276,18 +292,23 @@ function LandingPage() {
                 path: '/register/employer',
               },
             ].map((role, i) => (
-              <div key={i} style={{
-                flex: 1,
-                minWidth: '220px',
-                backgroundColor: colors.card,
-                borderRadius: '12px',
-                padding: '30px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '15px',
-              }}>
-                <h3 style={{ color: colors.primary, fontSize: '18px', margin: 0 }}>{role.title}</h3>
+              <div
+                key={i}
+                style={{
+                  flex: 1,
+                  minWidth: '220px',
+                  backgroundColor: colors.card,
+                  borderRadius: '12px',
+                  padding: '30px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '15px',
+                }}
+              >
+                <h3 style={{ color: colors.primary, fontSize: '18px', margin: 0 }}>
+                  {role.title}
+                </h3>
                 <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0, lineHeight: '1.6', flex: 1 }}>
                   {role.description}
                 </p>
@@ -313,7 +334,6 @@ function LandingPage() {
         </div>
       </div>
 
-      {/* CTA Section */}
       <div style={{
         background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)',
         padding: '80px 60px',
@@ -344,7 +364,6 @@ function LandingPage() {
         </div>
       </div>
 
-      {/* Footer */}
       <div style={{
         backgroundColor: colors.primary,
         padding: '25px 60px',
@@ -354,7 +373,9 @@ function LandingPage() {
         flexWrap: 'wrap',
         gap: '10px',
       }}>
-        <p style={{ color: colors.accent, fontWeight: 'bold', fontSize: '16px', margin: 0 }}>GUCHub</p>
+        <p style={{ color: colors.accent, fontWeight: 'bold', fontSize: '16px', margin: 0 }}>
+          GUCHub
+        </p>
         <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', margin: 0 }}>
           © 2026 GUCHub — German University in Cairo
         </p>
@@ -373,18 +394,19 @@ function LandingPage() {
           </span>
         </div>
       </div>
-
     </div>
   )
 }
 
 function Layout() {
   const location = useLocation()
+
   const hideNavbarRoutes = [
     '/admin-dashboard',
     '/employer-dashboard',
     '/instructor-dashboard',
   ]
+
   const hideNavbar =
     location.pathname.startsWith('/student') ||
     location.pathname.startsWith('/register') ||
@@ -396,8 +418,10 @@ function Layout() {
   return (
     <div style={{ backgroundColor: colors.background, minHeight: '100vh' }}>
       {!hideNavbar && <Navbar />}
+
       <Routes>
         <Route path="/" element={<LandingPage />} />
+
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/register/student" element={<RegisterStudentPage />} />
@@ -415,9 +439,20 @@ function Layout() {
         <Route path="/student/invitations" element={<InvitationsPage />} />
         <Route path="/student/statistics" element={<StatisticsPage />} />
 
-        <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        <Route path="/student/search" element={<StudentSearchPage />} />
+        <Route path="/student/internships" element={<StudentInternshipsPage />} />
+        <Route path="/student/favorites" element={<StudentFavoritesPage />} />
+        <Route path="/student/recommended" element={<StudentRecommendedPage />} />
+
         <Route path="/employer-dashboard" element={<EmployerDashboard />} />
+        <Route path="/employer/search" element={<EmployerSearchPage />} />
+        <Route path="/employer/favorites" element={<EmployerFavoritesPage />} />
+
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/search" element={<AdminSearchPage />} />
+
         <Route path="/instructor-dashboard" element={<InstructorDashboard />} />
+        <Route path="/instructor/search" element={<InstructorSearchPage />} />
       </Routes>
     </div>
   )
