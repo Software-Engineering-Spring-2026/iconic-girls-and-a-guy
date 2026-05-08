@@ -7,6 +7,14 @@ import RegisterStudentPage from './pages/RegisterStudentPage'
 import RegisterInstructorPage from './pages/RegisterInstructorPage'
 import RegisterEmployerPage from './pages/RegisterEmployerPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import StudentSearchPage from './pages/StudentSearchPage'
+import EmployerSearchPage from './pages/EmployerSearchPage'
+import AdminSearchPage from './pages/AdminSearchPage'
+import InstructorSearchPage from './pages/InstructorSearchPage'
+import StudentInternshipsPage from './pages/StudentInternshipsPage'
+import StudentFavoritesPage from './pages/StudentFavoritesPage'
+import EmployerFavoritesPage from './pages/EmployerFavoritesPage'
+import StudentRecommendedPage from './pages/StudentRecommendedPage'
 
 function App() {
   return (
@@ -21,6 +29,14 @@ function App() {
           <Route path="/register/instructor" element={<RegisterInstructorPage />} />
           <Route path="/register/employer" element={<RegisterEmployerPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/student/search" element={<StudentSearchPage />} />
+          <Route path="/employer/search" element={<EmployerSearchPage />} />
+          <Route path="/admin/search" element={<AdminSearchPage />} />
+          <Route path="/instructor/search" element={<InstructorSearchPage />} />
+          <Route path="/student/internships" element={<StudentInternshipsPage />} />
+          <Route path="/student/favorites" element={<StudentFavoritesPage />} />
+          <Route path="/employer/favorites" element={<EmployerFavoritesPage />} />
+          <Route path="/student/recommended" element={<StudentRecommendedPage />} />
         </Routes>
       </div>
     </BrowserRouter>
