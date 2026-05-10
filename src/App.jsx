@@ -409,12 +409,13 @@ function Layout() {
   ]
 
   const hideNavbar =
-    location.pathname.startsWith('/student') ||
-    location.pathname.startsWith('/register') ||
-    location.pathname === '/login' ||
-    location.pathname === '/forgot-password' ||
-    location.pathname === '/' ||
-    hideNavbarRoutes.includes(location.pathname)
+  location.pathname.startsWith('/student') ||
+  location.pathname.startsWith('/register') ||
+  location.pathname === '/login' ||
+  location.pathname === '/forgot-password' ||
+  location.pathname === '/messages' ||
+  location.pathname === '/' ||
+  hideNavbarRoutes.includes(location.pathname)
 
   return (
     <div style={{ backgroundColor: colors.background, minHeight: '100vh' }}>

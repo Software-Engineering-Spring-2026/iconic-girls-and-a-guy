@@ -136,6 +136,21 @@ function ProjectDetailsPage() {
     marginBottom: '12px',
   }
 
+
+  const backButtonStyle = {
+    backgroundColor: colors.card,
+    color: colors.primary,
+    border: '1px solid ' + colors.border,
+    padding: '9px 16px',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    fontWeight: 'bold',
+    marginBottom: '20px',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+    transition: 'all 0.2s ease',
+  }
+
   const tabStyle = (tab) => ({
     padding: '10px 20px',
     cursor: 'pointer',
@@ -172,7 +187,17 @@ function ProjectDetailsPage() {
 
         <button
           onClick={() => navigate('/student/projects')}
-          style={{ backgroundColor: 'transparent', border: 'none', color: colors.secondaryText, cursor: 'pointer', fontSize: '14px', marginBottom: '20px', padding: 0 }}
+          style={backButtonStyle}
+          onMouseEnter={e => {
+            e.currentTarget.style.backgroundColor = colors.primary
+            e.currentTarget.style.color = 'white'
+            e.currentTarget.style.borderColor = colors.primary
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.backgroundColor = colors.card
+            e.currentTarget.style.color = colors.primary
+            e.currentTarget.style.borderColor = colors.border
+          }}
         >
           ← Back to My Projects
         </button>
