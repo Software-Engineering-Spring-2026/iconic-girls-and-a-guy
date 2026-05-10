@@ -31,6 +31,7 @@ import StudentInternshipsPage from './shahd search/StudentInternshipsPage.jsx'
 import StudentFavoritesPage from './shahd search/StudentFavoritesPage.jsx'
 import EmployerFavoritesPage from './shahd search/EmployerFavoritesPage.jsx'
 import StudentRecommendedPage from './shahd search/StudentRecommendedPage.jsx'
+import MessagesPage from "./pages/MessagesPage";
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -453,6 +454,8 @@ function Layout() {
 
         <Route path="/instructor-dashboard" element={<InstructorDashboard />} />
         <Route path="/instructor/search" element={<InstructorSearchPage />} />
+
+        <Route path="/messages" element={<MessagesPage />} />
       </Routes>
     </div>
   )

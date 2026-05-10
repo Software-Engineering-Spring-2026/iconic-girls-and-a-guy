@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import colors from '../colors'
+import MessagesPage from './MessagesPage'
 
 function InstructorDashboard() {
   const { currentUser } = useAuth()
@@ -155,8 +156,10 @@ function InstructorDashboard() {
   }
 
   const toggleReadStatus = (id) => {
-    setNotifications(notifications.map(n => n.id === id ? { ...n, read: !n.read } : n))
-  }
+  setNotifications(notifications.map(n => 
+    n.id === id ? { ...n, read: !n.read, unread: false } : n
+  ))
+}
 
   const toggleCourseLink = (id) => {
     setCourses(courses.map(c => c.id === id ? { ...c, linked: !c.linked } : c))
@@ -387,8 +390,9 @@ function InstructorDashboard() {
     <div>
       <h2 style={{ color: colors.primary, fontSize: '30px', marginTop: 0 }}>Notifications</h2>
       {notifications.map(n => (
-        <div key={n.id} onClick={() => toggleReadStatus(n.id)} style={{ backgroundColor: colors.white, borderRadius: '12px', padding: '18px', marginBottom: '14px', boxShadow: '0 3px 12px rgba(0,0,0,0.08)', cursor: 'pointer', borderLeft: n.read ? '5px solid #aaa' : `5px solid ${colors.accent}` }}>
-          <p style={{ margin: '0 0 8px 0', color: colors.text, fontWeight: n.read ? 'normal' : 'bold' }}>{n.text}</p>
+        <div key={n.id} onClick={() => toggleReadStatus(n.id)} style={{ backgroundColor: colors.white, borderRadius: '12px', padding: '18px', marginBottom: '14px', boxShadow: '0 3px 12px rgba(0,0,0,0.08)', cursor: 'pointer', borderLeft: n.unread || !n.read ? `5px solid ${colors.accent}` : '5px solid #aaa' }}>
+          <p style={{ margin: '0 0 8px 0', color: colors.text, fontWeight: (n.read || !n.unread) ? 'normal' : 'bold' }}>{n.text || n.title}</p>
+          <p style={{ margin: '0 0 4px 0', color: colors.secondaryText, fontSize: '14px' }}>{n.message || ''}</p>
           <p style={{ margin: '0 0 6px 0', color: colors.secondaryText, fontSize: '13px' }}>{n.date}</p>
           <p style={{ margin: 0, color: n.read ? colors.secondaryText : colors.accent, fontSize: '13px', fontWeight: 'bold' }}>{n.read ? 'Read' : 'Unread'}</p>
         </div>
@@ -574,7 +578,7 @@ function InstructorDashboard() {
             <div key={n.id} onClick={() => toggleReadStatus(n.id)} style={{ backgroundColor: colors.white, borderRadius: '12px', padding: '18px', marginBottom: '14px', boxShadow: '0 3px 12px rgba(0,0,0,0.08)', cursor: 'pointer', borderLeft: n.read ? '5px solid #aaa' : `5px solid ${colors.accent}` }}>
               <p style={{ margin: '0 0 8px 0', color: colors.text, fontWeight: n.read ? 'normal' : 'bold' }}>{n.text}</p>
               <p style={{ margin: '0 0 6px 0', color: colors.secondaryText, fontSize: '13px' }}>{n.date}</p>
-              <p style={{ margin: 0, color: n.read ? colors.secondaryText : colors.accent, fontSize: '13px', fontWeight: 'bold' }}>{n.read ? 'Read' : 'Unread'}</p>
+              <p style={{ margin: 0, color: (n.read || !n.unread) ? colors.secondaryText : colors.accent, fontSize: '13px', fontWeight: 'bold' }}>{(n.read || !n.unread) ? 'Read' : 'Unread'}</p>
             </div>
           ))}
         </div>
@@ -590,7 +594,7 @@ function InstructorDashboard() {
       case 'notifications': return renderNotificationsSection()
       case 'student-projects': return renderStudentProjectsSection()
       case 'student-portfolios': return renderPlaceholderSection('Student Portfolios', 'Student portfolios content goes here.')
-      case 'messages': return renderPlaceholderSection('Messages', 'Messages content goes here.')
+      case 'messages': return <MessagesPage notifications={notifications} setNotifications={setNotifications} />
       case 'settings': return renderPlaceholderSection('Settings', 'Settings content goes here.')
       default: return renderHomeContent()
     }

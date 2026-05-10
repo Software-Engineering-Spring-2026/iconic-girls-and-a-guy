@@ -17,6 +17,7 @@ function NotificationsPage() {
     if (filter === 'invitations') return n.type === 'invitation'
     if (filter === 'feedback') return n.type === 'feedback'
     if (filter === 'flags') return n.type === 'flag'
+    if (filter === 'messages') return n.type === 'message'
     return true
   })
 
@@ -96,6 +97,7 @@ function NotificationsPage() {
             { key: 'invitations', label: 'Invitations' },
             { key: 'feedback', label: 'Feedback' },
             { key: 'flags', label: 'Flags' },
+            { key: 'messages', label: 'Messages' },
           ].map(tab => (
             <button
               key={tab.key}

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import MessagesPage from './MessagesPage'
 
 function EmployerDashboard() {
   const { currentUser } = useAuth()
@@ -209,6 +210,7 @@ function EmployerDashboard() {
     if (selectedSection === 'Company Profile') return 'Manage company details, contact information, profile picture, and Google Maps location.'
     if (selectedSection === 'My Internships') return 'Create, edit, archive, and review applicants for your internships.'
     if (selectedSection === 'Applications') return 'Review applications submitted to your internship postings.'
+    if (selectedSection === 'Messages') return ''
     return 'View employer notifications and important updates.'
   }
 
@@ -379,7 +381,7 @@ function EmployerDashboard() {
         </div>
 
         <nav style={menuStyle}>
-          {['Home', 'Company Profile', 'My Internships', 'Applications', 'Notifications'].map(item => (
+          {['Home', 'Company Profile', 'My Internships', 'Applications', 'Notifications', 'Messages'].map(item => (
             <button key={item} type="button" onClick={() => setSelectedSection(item)}
               style={selectedSection === item ? activeMenuItemStyle : menuItemStyle}>
               {item}
@@ -403,7 +405,7 @@ function EmployerDashboard() {
             <h1 style={pageTitleStyle}>{selectedSection}</h1>
             <p style={pageSubtitleStyle}>{getPageSubtitle()}</p>
           </div>
-          {unreadNotificationsCount > 0 && (
+          {unreadNotificationsCount > 0 && selectedSection !== 'Messages' && (
             <button type="button" onClick={() => setSelectedSection('Notifications')} style={notificationPillStyle}>
               {unreadNotificationsCount} unread notifications
             </button>
@@ -772,6 +774,7 @@ function EmployerDashboard() {
             </div>
           </section>
         )}
+        {selectedSection === 'Messages' && <MessagesPage notifications={notifications} setNotifications={setNotifications} />}
 
         {showPhotoMenu && (
           <div style={modalOverlayStyle}>

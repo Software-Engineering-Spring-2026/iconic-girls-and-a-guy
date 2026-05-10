@@ -254,6 +254,40 @@ const defaultNotifications = [
     read: false,
     createdAt: '2024-04-01',
   },
+  {
+    id: 15,
+    userId: 1,
+    type: 'message',
+    message: 'You have 2 unread messages from Ahmed Ali.',
+    read: false,
+    createdAt: '2026-05-10',
+  },
+  {
+    id: 16,
+    userId: 1,
+    type: 'message',
+    message: 'You have 1 unread message from Omar Hassan.',
+    read: false,
+    createdAt: '2026-05-10',
+  },
+
+  {
+  id: 17,
+  userId: 3,
+  type: 'message',
+  message: 'You have 2 unread messages from Ahmed Ali.',
+  read: false,
+  createdAt: '2026-05-10',
+},
+{
+  id: 18,
+  userId: 3,
+  type: 'message',
+  message: 'You have 1 unread message from Omar Hassan.',
+  read: false,
+  createdAt: '2026-05-10',
+},
+
 ]
 
 const defaultInvitations = [
