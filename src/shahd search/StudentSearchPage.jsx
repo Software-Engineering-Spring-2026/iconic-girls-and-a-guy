@@ -81,6 +81,19 @@ function StudentSearchPage() {
     localStorage.setItem('student_fav_portfolios', JSON.stringify(updated))
   }
 
+  const backButtonEvents = {
+    onMouseEnter: e => {
+      e.currentTarget.style.backgroundColor = colors.primary
+      e.currentTarget.style.color = 'white'
+      e.currentTarget.style.borderColor = colors.primary
+    },
+    onMouseLeave: e => {
+      e.currentTarget.style.backgroundColor = colors.card
+      e.currentTarget.style.color = colors.primary
+      e.currentTarget.style.borderColor = colors.border
+    },
+  }
+
   const [projectQuery, setProjectQuery] = useState('')
   const [selectedCourse, setSelectedCourse] = useState('')
   const [selectedInstructor, setSelectedInstructor] = useState('')
@@ -203,19 +216,16 @@ function StudentSearchPage() {
   if (selectedProject) {
     return layout(
       <>
-        <button onClick={() => setSelectedProject(null)} style={backBtn}>
+        <button
+          onClick={() => setSelectedProject(null)}
+          style={backBtn}
+          {...backButtonEvents}
+        >
           ← Back to Results
         </button>
 
         <div style={card}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              marginBottom: '20px',
-            }}
-          >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
             <div>
               <h1 style={{ color: colors.primary, fontSize: '24px', margin: '0 0 8px 0' }}>
                 {selectedProject.title}
@@ -310,7 +320,11 @@ function StudentSearchPage() {
 
     return layout(
       <>
-        <button onClick={() => setSelectedPortfolio(null)} style={backBtn}>
+        <button
+          onClick={() => setSelectedPortfolio(null)}
+          style={backBtn}
+          {...backButtonEvents}
+        >
           ← Back to Results
         </button>
 
@@ -324,14 +338,7 @@ function StudentSearchPage() {
             />
 
             <div style={{ padding: '0 30px 25px', position: 'relative' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-end',
-                  marginBottom: '16px',
-                }}
-              >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '16px' }}>
                 <div style={{ position: 'relative', marginTop: '-45px' }}>
                   {selectedPortfolio.photo ? (
                     <img
@@ -376,25 +383,11 @@ function StudentSearchPage() {
                 )}
               </div>
 
-              <h2
-                style={{
-                  color: colors.primary,
-                  margin: '0 0 3px 0',
-                  fontSize: '22px',
-                  fontWeight: 'bold',
-                }}
-              >
+              <h2 style={{ color: colors.primary, margin: '0 0 3px 0', fontSize: '22px', fontWeight: 'bold' }}>
                 {selectedPortfolio.studentName}
               </h2>
 
-              <p
-                style={{
-                  color: colors.secondaryText,
-                  margin: '0 0 4px 0',
-                  fontSize: '14px',
-                  fontWeight: '500',
-                }}
-              >
+              <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px', fontWeight: '500' }}>
                 {selectedPortfolio.major || 'No major added'}
               </p>
 
@@ -426,6 +419,8 @@ function StudentSearchPage() {
                             role: 'Student',
                             avatar: getInitials(selectedPortfolio.studentName),
                           },
+                          returnTo: '/student/search',
+                          returnLabel: 'Back to Search',
                         },
                       })
                     }
@@ -439,14 +434,7 @@ function StudentSearchPage() {
           </div>
 
           <div style={{ ...card, marginBottom: '16px', padding: '25px 30px' }}>
-            <h3
-              style={{
-                color: colors.primary,
-                margin: '0 0 12px 0',
-                fontSize: '16px',
-                fontWeight: 'bold',
-              }}
-            >
+            <h3 style={{ color: colors.primary, margin: '0 0 12px 0', fontSize: '16px', fontWeight: 'bold' }}>
               About
             </h3>
 
@@ -464,14 +452,7 @@ function StudentSearchPage() {
           </div>
 
           <div style={{ ...card, marginBottom: '16px', padding: '25px 30px' }}>
-            <h3
-              style={{
-                color: colors.primary,
-                margin: '0 0 15px 0',
-                fontSize: '16px',
-                fontWeight: 'bold',
-              }}
-            >
+            <h3 style={{ color: colors.primary, margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>
               Skills
             </h3>
 
@@ -494,14 +475,7 @@ function StudentSearchPage() {
                   </span>
                 ))
               ) : (
-                <p
-                  style={{
-                    color: colors.secondaryText,
-                    margin: 0,
-                    fontSize: '14px',
-                    fontStyle: 'italic',
-                  }}
-                >
+                <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>
                   No skills added yet
                 </p>
               )}
@@ -509,44 +483,17 @@ function StudentSearchPage() {
           </div>
 
           <div style={{ ...card, padding: '25px 30px' }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '20px',
-              }}
-            >
-              <h3
-                style={{
-                  color: colors.primary,
-                  margin: 0,
-                  fontSize: '16px',
-                  fontWeight: 'bold',
-                }}
-              >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ color: colors.primary, margin: 0, fontSize: '16px', fontWeight: 'bold' }}>
                 Featured Projects
-                <span
-                  style={{
-                    color: colors.secondaryText,
-                    fontWeight: 'normal',
-                    fontSize: '14px',
-                    marginLeft: '8px',
-                  }}
-                >
+                <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
                   ({portfolioProjects.length})
                 </span>
               </h3>
             </div>
 
             {portfolioProjects.length === 0 ? (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '30px 0',
-                  borderTop: '1px solid ' + colors.border,
-                }}
-              >
+              <div style={{ textAlign: 'center', padding: '30px 0', borderTop: '1px solid ' + colors.border }}>
                 <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
                   No featured projects yet
                 </p>
@@ -565,86 +512,34 @@ function StudentSearchPage() {
                       gap: '20px',
                     }}
                   >
-                    <div
-                      onClick={() => setSelectedProject(project)}
-                      style={{ cursor: 'pointer', flex: 1 }}
-                    >
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          marginBottom: '4px',
-                        }}
-                      >
-                        <h4
-                          style={{
-                            color: colors.primary,
-                            margin: 0,
-                            fontSize: '15px',
-                            fontWeight: 'bold',
-                          }}
-                        >
+                    <div onClick={() => setSelectedProject(project)} style={{ cursor: 'pointer', flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+                        <h4 style={{ color: colors.primary, margin: 0, fontSize: '15px', fontWeight: 'bold' }}>
                           {project.title}
                         </h4>
 
                         {project.type === 'bachelor' && (
-                          <span
-                            style={{
-                              backgroundColor: '#EDE7F6',
-                              color: '#4527A0',
-                              padding: '1px 8px',
-                              borderRadius: '10px',
-                              fontSize: '11px',
-                              fontWeight: 'bold',
-                            }}
-                          >
+                          <span style={{ backgroundColor: '#EDE7F6', color: '#4527A0', padding: '1px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
                             Bachelor
                           </span>
                         )}
 
                         {project.rating > 0 && (
-                          <span
-                            style={{
-                              color: colors.accent,
-                              fontSize: '13px',
-                              fontWeight: 'bold',
-                            }}
-                          >
+                          <span style={{ color: colors.accent, fontSize: '13px', fontWeight: 'bold' }}>
                             ⭐ {project.rating}/5
                           </span>
                         )}
                       </div>
 
-                      <p
-                        style={{
-                          color: colors.secondaryText,
-                          margin: '0 0 8px 0',
-                          fontSize: '12px',
-                        }}
-                      >
+                      <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '12px' }}>
                         {project.course}
                       </p>
 
-                      <p
-                        style={{
-                          color: colors.text,
-                          margin: '0 0 10px 0',
-                          fontSize: '13px',
-                          lineHeight: '1.5',
-                        }}
-                      >
+                      <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px', lineHeight: '1.5' }}>
                         {project.description}
                       </p>
 
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '6px',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                        }}
-                      >
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
                         {project.programmingLanguages.map((lang, i) => (
                           <span
                             key={i}
@@ -710,7 +605,11 @@ function StudentSearchPage() {
   if (selectedInstructorDetail) {
     return layout(
       <>
-        <button onClick={() => setSelectedInstructorDetail(null)} style={backBtn}>
+        <button
+          onClick={() => setSelectedInstructorDetail(null)}
+          style={backBtn}
+          {...backButtonEvents}
+        >
           ← Back to Results
         </button>
 
@@ -1320,15 +1219,18 @@ const tag = {
 }
 
 const backBtn = {
-  backgroundColor: 'transparent',
-  border: '1px solid #E0D5C5',
-  color: '#2C1810',
-  padding: '8px 16px',
+  backgroundColor: colors.card,
+  color: colors.primary,
+  border: '1px solid ' + colors.border,
+  padding: '9px 16px',
   borderRadius: '8px',
   cursor: 'pointer',
   fontSize: '14px',
+  fontWeight: 'bold',
   marginBottom: '20px',
-  display: 'block',
+  display: 'inline-block',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  transition: 'all 0.2s ease',
 }
 
 const primaryBtn = {

@@ -10,6 +10,17 @@ function NotificationsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [filter, setFilter] = useState('all')
 
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
+    const saved = localStorage.getItem('notifications_enabled_' + (currentUser?.id || 'default'))
+    return saved === null ? true : saved === 'true'
+  })
+
+  const toggleNotifications = () => {
+    const newVal = !notificationsEnabled
+    setNotificationsEnabled(newVal)
+    localStorage.setItem('notifications_enabled_' + (currentUser?.id || 'default'), String(newVal))
+  }
+
   const allNotifications = getUserNotifications(currentUser?.id)
 
   const filteredNotifications = allNotifications.filter(n => {
@@ -24,6 +35,7 @@ function NotificationsPage() {
   const unreadCount = allNotifications.filter(n => !n.read).length
 
   const handleNotificationClick = (notif) => {
+    if (!notificationsEnabled) return
     markNotificationRead(notif.id)
     if (notif.type === 'invitation') {
       navigate('/student/invitations')
@@ -69,25 +81,85 @@ function NotificationsPage() {
           <div>
             <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>
               Notifications
-              {unreadCount > 0 && (
+              {notificationsEnabled && unreadCount > 0 && (
                 <span style={{ backgroundColor: colors.primary, color: 'white', borderRadius: '12px', padding: '2px 10px', fontSize: '14px', marginLeft: '10px', fontWeight: 'normal' }}>
                   {unreadCount} unread
                 </span>
               )}
             </h1>
             <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-              Click on a notification to view it
+              {notificationsEnabled ? 'Click on a notification to view it' : 'Notifications are currently turned off'}
             </p>
           </div>
-          {unreadCount > 0 && (
-            <button
-              onClick={markAllNotificationsRead}
-              style={{ backgroundColor: 'transparent', color: colors.primary, border: '1px solid ' + colors.border, padding: '8px 18px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px' }}
-            >
-              Mark All as Read
-            </button>
-          )}
+
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {notificationsEnabled && unreadCount > 0 && (
+              <button
+                onClick={markAllNotificationsRead}
+                style={{ backgroundColor: 'transparent', color: colors.primary, border: '1px solid ' + colors.border, padding: '8px 18px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px' }}
+              >
+                Mark All as Read
+              </button>
+            )}
+
+            {/* Toggle Switch */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: colors.card, padding: '8px 16px', borderRadius: '8px', border: '1px solid ' + colors.border }}>
+              <span style={{ color: colors.text, fontSize: '13px', fontWeight: 'bold' }}>Notifications</span>
+              <div
+                onClick={toggleNotifications}
+                style={{
+                  width: '44px',
+                  height: '24px',
+                  borderRadius: '12px',
+                  backgroundColor: notificationsEnabled ? colors.accent : '#D0C8BF',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  transition: 'background-color 0.25s',
+                  flexShrink: 0,
+                }}
+              >
+                <div style={{
+                  position: 'absolute',
+                  top: '3px',
+                  left: notificationsEnabled ? '23px' : '3px',
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '50%',
+                  backgroundColor: 'white',
+                  transition: 'left 0.25s',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
+                }} />
+              </div>
+              <span style={{ color: notificationsEnabled ? colors.accent : colors.secondaryText, fontSize: '12px', fontWeight: 'bold', minWidth: '24px' }}>
+                {notificationsEnabled ? 'ON' : 'OFF'}
+              </span>
+            </div>
+          </div>
         </div>
+
+        {/* Disabled Banner */}
+        {!notificationsEnabled && (
+          <div style={{
+            backgroundColor: '#FFF3E0',
+            border: '1px solid #FFE0B2',
+            borderRadius: '10px',
+            padding: '16px 20px',
+            marginBottom: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+          }}>
+            <span style={{ fontSize: '20px' }}>🔕</span>
+            <div>
+              <p style={{ color: '#E65100', fontWeight: 'bold', margin: '0 0 3px 0', fontSize: '14px' }}>
+                Notifications are turned off
+              </p>
+              <p style={{ color: '#BF360C', margin: 0, fontSize: '13px' }}>
+                You will not receive new notifications. Toggle the switch above to turn them back on.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Filter Tabs */}
         <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
@@ -133,38 +205,38 @@ function NotificationsPage() {
                   key={notif.id}
                   onClick={() => handleNotificationClick(notif)}
                   style={{
-                    backgroundColor: notif.read ? colors.card : '#FDFAF5',
+                    backgroundColor: !notificationsEnabled ? colors.card : notif.read ? colors.card : '#FDFAF5',
                     borderRadius: '10px',
                     padding: '16px 20px',
                     boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
-                    borderLeft: notif.read ? '3px solid transparent' : '3px solid ' + colors.accent,
-                    cursor: 'pointer',
+                    borderLeft: !notificationsEnabled
+                      ? '3px solid ' + colors.border
+                      : notif.read ? '3px solid transparent' : '3px solid ' + colors.accent,
+                    cursor: notificationsEnabled ? 'pointer' : 'default',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     gap: '15px',
+                    opacity: notificationsEnabled ? 1 : 0.5,
                     transition: 'background-color 0.15s',
                   }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.background}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = notif.read ? colors.card : '#FDFAF5'}
+                  onMouseEnter={e => { if (notificationsEnabled) e.currentTarget.style.backgroundColor = colors.background }}
+                  onMouseLeave={e => { if (notificationsEnabled) e.currentTarget.style.backgroundColor = notif.read ? colors.card : '#FDFAF5' }}
                 >
                   <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', flex: 1 }}>
-
-                    {/* Unread dot */}
                     <div style={{ paddingTop: '4px', flexShrink: 0 }}>
-                      {!notif.read ? (
+                      {!notif.read && notificationsEnabled ? (
                         <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: colors.accent }} />
                       ) : (
                         <div style={{ width: '8px', height: '8px' }} />
                       )}
                     </div>
-
                     <div style={{ flex: 1 }}>
                       <p style={{
                         color: colors.text,
                         margin: '0 0 6px 0',
                         fontSize: '14px',
-                        fontWeight: notif.read ? 'normal' : 'bold',
+                        fontWeight: (!notificationsEnabled || notif.read) ? 'normal' : 'bold',
                       }}>
                         {notif.message}
                       </p>
@@ -176,9 +248,9 @@ function NotificationsPage() {
                       </div>
                     </div>
                   </div>
-
-                  {/* Arrow */}
-                  <span style={{ color: colors.secondaryText, fontSize: '16px', flexShrink: 0 }}>›</span>
+                  {notificationsEnabled && (
+                    <span style={{ color: colors.secondaryText, fontSize: '16px', flexShrink: 0 }}>›</span>
+                  )}
                 </div>
               )
             })}

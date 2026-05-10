@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import StudentSidebar from '../components/StudentSidebar'
+import colors from '../colors'
 
 const allUsers = [
   { id: 1, name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', avatar: 'A' },
@@ -68,6 +70,8 @@ function MessagesPage({ setNotifications }) {
   const { currentUser, addNotification } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+
+  const [sidebarOpen, setSidebarOpen] = useState(true)
 
   const incomingChatUser = location.state?.startChatWith
   const returnTo = location.state?.returnTo || '/student/dashboard'
@@ -311,6 +315,19 @@ function MessagesPage({ setNotifications }) {
     }
   }
 
+  const backButtonEvents = {
+    onMouseEnter: e => {
+      e.currentTarget.style.backgroundColor = colors.primary
+      e.currentTarget.style.color = 'white'
+      e.currentTarget.style.borderColor = colors.primary
+    },
+    onMouseLeave: e => {
+      e.currentTarget.style.backgroundColor = colors.card
+      e.currentTarget.style.color = colors.primary
+      e.currentTarget.style.borderColor = colors.border
+    },
+  }
+
   const showNewSuggestions = newUserSuggestions.length > 0
 
   const showNoResults =
@@ -319,244 +336,297 @@ function MessagesPage({ setNotifications }) {
     newUserSuggestions.length === 0
 
   return (
-    <div style={pageStyle}>
-      <div style={topBarStyle}>
-        <button onClick={() => navigate(returnTo)} style={backButtonStyle}>
-          ← {returnLabel}
-        </button>
+    <div style={{ display: 'flex', backgroundColor: colors.background, minHeight: '100vh' }}>
+      <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
-        <h2 style={pageTitleStyle}>Messages</h2>
-      </div>
+      <div
+        style={{
+          marginLeft: sidebarOpen ? '240px' : '0px',
+          flex: 1,
+          padding: '30px 40px',
+          transition: 'margin-left 0.3s',
+          minWidth: 0,
+        }}
+      >
+        {!sidebarOpen && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '15px',
+              marginBottom: '25px',
+              backgroundColor: colors.primary,
+              padding: '12px 20px',
+              borderRadius: '10px',
+            }}
+          >
+            <button
+              onClick={() => setSidebarOpen(true)}
+              style={{
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: 'white',
+                cursor: 'pointer',
+                fontSize: '20px',
+                padding: '0',
+              }}
+            >
+              ☰
+            </button>
 
-      <div style={containerStyle}>
-        <div style={leftPanelStyle}>
-          <div style={leftHeaderStyle}>
-            <h3 style={chatsHeadingStyle}>Chats</h3>
-            {totalUnread > 0 && <span style={unreadBadgeStyle}>{totalUnread} unread</span>}
+            <h2 style={{ color: colors.accent, margin: 0, fontSize: '18px' }}>
+              GUCHub
+            </h2>
           </div>
+        )}
 
-          <input
-            type="text"
-            placeholder="Search contacts or find someone new…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={searchInputStyle}
-          />
+        <div style={backRowStyle}>
+          <button
+            onClick={() => navigate(returnTo)}
+            style={backButtonStyle}
+            {...backButtonEvents}
+          >
+            ← {returnLabel}
+          </button>
+        </div>
 
-          <div style={contactListStyle}>
-            {filteredContacts.map(contact => (
-              <div
-                key={contact.id}
-                onClick={() => selectContact(contact)}
-                style={{
-                  ...contactItemStyle,
-                  backgroundColor: selectedContactId === contact.id ? '#F5EFE7' : 'transparent',
-                  borderLeft: selectedContactId === contact.id ? '4px solid #C17F3E' : '4px solid transparent',
-                }}
-              >
-                <div style={avatarStyle}>{contact.avatar}</div>
+        <div style={pageHeaderStyle}>
+          <h1 style={pageTitleStyle}>Messages</h1>
 
-                <div style={contactInfoStyle}>
-                  <div style={contactTopRowStyle}>
-                    <strong style={contactNameStyle}>{contact.name}</strong>
-                    <span style={contactTimeStyle}>{contact.time}</span>
-                  </div>
+          <p style={pageSubtitleStyle}>
+            Chat with students, instructors, and other platform users
+          </p>
+        </div>
 
-                  <div style={contactMidRowStyle}>
-                    <span style={contactRoleStyle}>{contact.role}</span>
-                    {contact.unread > 0 && <span style={unreadDotStyle}>{contact.unread}</span>}
-                  </div>
+        <div style={containerStyle}>
+          <div style={leftPanelStyle}>
+            <div style={leftHeaderStyle}>
+              <h3 style={chatsHeadingStyle}>Chats</h3>
+              {totalUnread > 0 && <span style={unreadBadgeStyle}>{totalUnread} unread</span>}
+            </div>
 
-                  {contact.lastMessage ? (
-                    <p style={contactPreviewStyle}>{contact.lastMessage}</p>
-                  ) : (
-                    <p style={{ ...contactPreviewStyle, fontStyle: 'italic', color: '#B0A090' }}>
-                      No messages yet — say hello!
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
+            <input
+              type="text"
+              placeholder="Search contacts or find someone new…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={searchInputStyle}
+            />
 
-            {showNewSuggestions && (
-              <>
-                <div style={suggestionDividerStyle}>
-                  <span style={suggestionDividerTextStyle}>Start a new conversation</span>
-                </div>
+            <div style={contactListStyle}>
+              {filteredContacts.map(contact => (
+                <div
+                  key={contact.id}
+                  onClick={() => selectContact(contact)}
+                  style={{
+                    ...contactItemStyle,
+                    backgroundColor: selectedContactId === contact.id ? '#F5EFE7' : 'transparent',
+                    borderLeft: selectedContactId === contact.id ? '4px solid #C17F3E' : '4px solid transparent',
+                  }}
+                >
+                  <div style={avatarStyle}>{contact.avatar}</div>
 
-                {newUserSuggestions.map(user => (
-                  <div
-                    key={`new-${user.id}`}
-                    onClick={() => startNewChat(user)}
-                    style={newUserItemStyle}
-                  >
-                    <div style={{ ...avatarStyle, backgroundColor: '#7AA874' }}>
-                      {user.avatar}
+                  <div style={contactInfoStyle}>
+                    <div style={contactTopRowStyle}>
+                      <strong style={contactNameStyle}>{contact.name}</strong>
+                      <span style={contactTimeStyle}>{contact.time}</span>
                     </div>
 
-                    <div style={contactInfoStyle}>
-                      <strong style={contactNameStyle}>{user.name}</strong>
+                    <div style={contactMidRowStyle}>
+                      <span style={contactRoleStyle}>{contact.role}</span>
+                      {contact.unread > 0 && <span style={unreadDotStyle}>{contact.unread}</span>}
+                    </div>
 
-                      <div style={{ marginTop: '2px' }}>
-                        <span style={contactRoleStyle}>{user.role}</span>
+                    {contact.lastMessage ? (
+                      <p style={contactPreviewStyle}>{contact.lastMessage}</p>
+                    ) : (
+                      <p style={{ ...contactPreviewStyle, fontStyle: 'italic', color: '#B0A090' }}>
+                        No messages yet — say hello!
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {showNewSuggestions && (
+                <>
+                  <div style={suggestionDividerStyle}>
+                    <span style={suggestionDividerTextStyle}>Start a new conversation</span>
+                  </div>
+
+                  {newUserSuggestions.map(user => (
+                    <div
+                      key={`new-${user.id}`}
+                      onClick={() => startNewChat(user)}
+                      style={newUserItemStyle}
+                    >
+                      <div style={{ ...avatarStyle, backgroundColor: '#7AA874' }}>
+                        {user.avatar}
                       </div>
 
-                      <p style={{ ...contactPreviewStyle, color: '#7AA874', fontWeight: 'bold', fontStyle: 'normal', marginTop: '4px' }}>
-                        Send first message
+                      <div style={contactInfoStyle}>
+                        <strong style={contactNameStyle}>{user.name}</strong>
+
+                        <div style={{ marginTop: '2px' }}>
+                          <span style={contactRoleStyle}>{user.role}</span>
+                        </div>
+
+                        <p style={{ ...contactPreviewStyle, color: '#7AA874', fontWeight: 'bold', fontStyle: 'normal', marginTop: '4px' }}>
+                          Send first message
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
+
+              {showNoResults && (
+                <div style={noResultsStyle}>
+                  <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>
+                    No users found matching "{search}".
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div style={rightPanelStyle}>
+            {selectedContact ? (
+              <>
+                <div style={chatHeaderStyle}>
+                  <div style={chatHeaderAvatarStyle}>{selectedContact.avatar}</div>
+
+                  <div>
+                    <h4 style={chatHeaderNameStyle}>{selectedContact.name}</h4>
+                    <p style={chatHeaderRoleStyle}>{selectedContact.role}</p>
+                  </div>
+                </div>
+
+                <div style={messagesAreaStyle}>
+                  {currentMessages.length === 0 && (
+                    <div style={emptyChatStyle}>
+                      <p style={{ margin: 0, color: '#B0A090', fontSize: '14px' }}>
+                        No messages yet. Start the conversation!
                       </p>
                     </div>
-                  </div>
-                ))}
-              </>
-            )}
+                  )}
 
-            {showNoResults && (
-              <div style={noResultsStyle}>
+                  {currentMessages.map(msg => (
+                    <div
+                      key={msg.id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: msg.from === 'me' ? 'flex-end' : 'flex-start',
+                      }}
+                    >
+                      <div
+                        style={{
+                          ...bubbleStyle,
+                          backgroundColor: msg.from === 'me' ? colors.accent : '#FFFFFF',
+                          color: msg.from === 'me' ? '#FFFFFF' : '#4B3A2F',
+                          borderRadius: msg.from === 'me' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
+                        }}
+                      >
+                        <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.5' }}>
+                          {msg.text}
+                        </p>
+
+                        <p
+                          style={{
+                            margin: '4px 0 0',
+                            fontSize: '11px',
+                            opacity: 0.7,
+                            textAlign: msg.from === 'me' ? 'right' : 'left',
+                          }}
+                        >
+                          {msg.time}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={inputAreaStyle}>
+                  <textarea
+                    value={newMessage}
+                    onChange={e => setNewMessage(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Type a message… (Enter to send)"
+                    rows={2}
+                    style={messageInputStyle}
+                  />
+
+                  <button onClick={sendMessage} style={sendButtonStyle}>
+                    Send
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div style={placeholderStyle}>
+                <div style={{ fontSize: '48px', opacity: 0.4 }}>💬</div>
+
+                <p style={{ margin: '12px 0 4px', color: '#4B3A2F', fontWeight: 'bold', fontSize: '16px' }}>
+                  Your Messages
+                </p>
+
                 <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>
-                  No users found matching "{search}".
+                  Select a chat or search for someone to message.
                 </p>
               </div>
             )}
           </div>
-        </div>
-
-        <div style={rightPanelStyle}>
-          {selectedContact ? (
-            <>
-              <div style={chatHeaderStyle}>
-                <div style={chatHeaderAvatarStyle}>{selectedContact.avatar}</div>
-
-                <div>
-                  <h4 style={chatHeaderNameStyle}>{selectedContact.name}</h4>
-                  <p style={chatHeaderRoleStyle}>{selectedContact.role}</p>
-                </div>
-              </div>
-
-              <div style={messagesAreaStyle}>
-                {currentMessages.length === 0 && (
-                  <div style={emptyChatStyle}>
-                    <p style={{ margin: 0, color: '#B0A090', fontSize: '14px' }}>
-                      No messages yet. Start the conversation!
-                    </p>
-                  </div>
-                )}
-
-                {currentMessages.map(msg => (
-                  <div
-                    key={msg.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: msg.from === 'me' ? 'flex-end' : 'flex-start',
-                    }}
-                  >
-                    <div
-                      style={{
-                        ...bubbleStyle,
-                        backgroundColor: msg.from === 'me' ? '#C17F3E' : '#FFFFFF',
-                        color: msg.from === 'me' ? '#FFFFFF' : '#4B3A2F',
-                        borderRadius: msg.from === 'me' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                      }}
-                    >
-                      <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.5' }}>
-                        {msg.text}
-                      </p>
-
-                      <p
-                        style={{
-                          margin: '4px 0 0',
-                          fontSize: '11px',
-                          opacity: 0.7,
-                          textAlign: msg.from === 'me' ? 'right' : 'left',
-                        }}
-                      >
-                        {msg.time}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div style={inputAreaStyle}>
-                <textarea
-                  value={newMessage}
-                  onChange={e => setNewMessage(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Type a message… (Enter to send)"
-                  rows={2}
-                  style={messageInputStyle}
-                />
-
-                <button onClick={sendMessage} style={sendButtonStyle}>
-                  Send
-                </button>
-              </div>
-            </>
-          ) : (
-            <div style={placeholderStyle}>
-              <div style={{ fontSize: '48px', opacity: 0.4 }}>💬</div>
-
-              <p style={{ margin: '12px 0 4px', color: '#4B3A2F', fontWeight: 'bold', fontSize: '16px' }}>
-                Your Messages
-              </p>
-
-              <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>
-                Select a chat or search for someone to message.
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>
   )
 }
 
-const pageStyle = {
-  width: '100vw',
-  height: '100vh',
-  backgroundColor: '#F8F4EE',
-  padding: '0',
-  margin: '0',
-  overflow: 'hidden',
+const backRowStyle = {
   display: 'flex',
-  flexDirection: 'column',
-}
-
-const topBarStyle = {
-  height: '58px',
-  backgroundColor: '#2C1810',
-  display: 'flex',
+  justifyContent: 'flex-start',
   alignItems: 'center',
-  gap: '16px',
-  padding: '0 22px',
-  boxSizing: 'border-box',
-  flexShrink: 0,
+  marginBottom: '18px',
 }
 
-const backButtonStyle = {
-  backgroundColor: '#C17F3E',
-  color: 'white',
-  border: 'none',
-  padding: '9px 16px',
-  borderRadius: '8px',
-  cursor: 'pointer',
-  fontSize: '13px',
-  fontWeight: 'bold',
+const pageHeaderStyle = {
+  marginBottom: '24px',
 }
 
 const pageTitleStyle = {
-  color: 'white',
-  fontSize: '18px',
+  color: colors.primary,
+  fontSize: '26px',
+  margin: '0 0 6px 0',
+}
+
+const pageSubtitleStyle = {
+  color: colors.secondaryText,
+  fontSize: '14px',
   margin: 0,
+}
+
+const backButtonStyle = {
+  backgroundColor: colors.card,
+  color: colors.primary,
+  border: '1px solid ' + colors.border,
+  padding: '9px 16px',
+  borderRadius: '8px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  transition: 'all 0.2s ease',
+  whiteSpace: 'nowrap',
 }
 
 const containerStyle = {
   display: 'grid',
   gridTemplateColumns: '320px 1fr',
-  width: '100%',
-  flex: 1,
-  backgroundColor: '#FFFFFF',
+  height: 'calc(100vh - 170px)',
+  backgroundColor: colors.card,
+  borderRadius: '14px',
   overflow: 'hidden',
-  minHeight: 0,
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  border: '1px solid ' + colors.border,
 }
 
 const leftPanelStyle = {
@@ -582,7 +652,7 @@ const chatsHeadingStyle = {
 }
 
 const unreadBadgeStyle = {
-  backgroundColor: '#C17F3E',
+  backgroundColor: colors.accent,
   color: '#fff',
   borderRadius: '999px',
   padding: '2px 8px',
@@ -629,7 +699,7 @@ const avatarStyle = {
   width: '42px',
   height: '42px',
   borderRadius: '50%',
-  backgroundColor: '#C17F3E',
+  backgroundColor: colors.accent,
   color: '#fff',
   display: 'flex',
   alignItems: 'center',
@@ -668,13 +738,13 @@ const contactMidRowStyle = {
 }
 
 const contactRoleStyle = {
-  color: '#C17F3E',
+  color: colors.accent,
   fontSize: '11px',
   fontWeight: 'bold',
 }
 
 const unreadDotStyle = {
-  backgroundColor: '#C17F3E',
+  backgroundColor: colors.accent,
   color: '#fff',
   borderRadius: '999px',
   padding: '1px 6px',
@@ -714,6 +784,7 @@ const rightPanelStyle = {
   display: 'flex',
   flexDirection: 'column',
   minHeight: 0,
+  backgroundColor: '#F8F4EE',
 }
 
 const chatHeaderStyle = {
@@ -729,7 +800,7 @@ const chatHeaderAvatarStyle = {
   width: '44px',
   height: '44px',
   borderRadius: '50%',
-  backgroundColor: '#C17F3E',
+  backgroundColor: colors.accent,
   color: '#fff',
   display: 'flex',
   alignItems: 'center',
@@ -746,7 +817,7 @@ const chatHeaderNameStyle = {
 
 const chatHeaderRoleStyle = {
   margin: 0,
-  color: '#C17F3E',
+  color: colors.accent,
   fontSize: '12px',
   fontWeight: 'bold',
 }
@@ -800,7 +871,7 @@ const messageInputStyle = {
 
 const sendButtonStyle = {
   border: 'none',
-  backgroundColor: '#C17F3E',
+  backgroundColor: colors.accent,
   color: '#FFFFFF',
   padding: '11px 18px',
   borderRadius: '10px',
