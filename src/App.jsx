@@ -403,10 +403,11 @@ function Layout() {
   const location = useLocation()
 
   const hideNavbarRoutes = [
-    '/admin-dashboard',
-    '/employer-dashboard',
-    '/instructor-dashboard',
-  ]
+  '/admin-dashboard',
+  '/employer-dashboard',
+  '/instructor-dashboard',
+  '/instructor/search',
+]
 
   const hideNavbar =
   location.pathname.startsWith('/student') ||

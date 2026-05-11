@@ -5,39 +5,37 @@ import StudentSidebar from '../components/StudentSidebar'
 import colors from '../colors'
 
 const allUsers = [
-  { id: 1, name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', avatar: 'A' },
-  { id: 2, name: 'Dr. Sara Mohamed', email: 'sara.mohamed@guc.edu.eg', role: 'Course Instructor', avatar: 'S' },
-  { id: 3, name: 'Omar Hassan', email: 'omar.hassan@student.guc.edu.eg', role: 'Student', avatar: 'O' },
-  { id: 4, name: 'Mariam Samir', email: 'mariam.samir@student.guc.edu.eg', role: 'Student', avatar: 'M' },
-  { id: 5, name: 'Youssef Adel', email: 'youssef.adel@student.guc.edu.eg', role: 'Student', avatar: 'Y' },
-  { id: 6, name: 'Layla Mostafa', email: 'layla.mostafa@student.guc.edu.eg', role: 'Student', avatar: 'L' },
-  { id: 7, name: 'Dr. Khaled Nour', email: 'khaled.nour@guc.edu.eg', role: 'Course Instructor', avatar: 'K' },
-  { id: 8, name: 'Nadia Farouk', email: 'nadia.farouk@student.guc.edu.eg', role: 'Student', avatar: 'N' },
+  { id: 1, name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', avatar: 'AA' },
+  { id: 2, name: 'Dr. Sara Mohamed', email: 'sara.mohamed@guc.edu.eg', role: 'Course Instructor', avatar: 'SM' },
+  { id: 3, name: 'Omar Khaled', email: 'omar.khaled@student.guc.edu.eg', role: 'Student', avatar: 'OK' },
+  { id: 4, name: 'Mariam Hassan', email: 'mariam.hassan@student.guc.edu.eg', role: 'Student', avatar: 'MH' },
+  { id: 5, name: 'Youssef Adel', email: 'youssef.adel@student.guc.edu.eg', role: 'Student', avatar: 'YA' },
+  { id: 6, name: 'Layla Mostafa', email: 'layla.mostafa@student.guc.edu.eg', role: 'Student', avatar: 'LM' },
+  { id: 7, name: 'Dr. Khaled Nour', email: 'khaled.nour@guc.edu.eg', role: 'Course Instructor', avatar: 'KN' },
+  { id: 8, name: 'Nadia Farouk', email: 'nadia.farouk@student.guc.edu.eg', role: 'Student', avatar: 'NF' },
 ]
 
 const initialContacts = [
-  { id: 1, name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', lastMessage: 'Thank you for the opportunity!', time: 'Today, 10:30 AM', unread: 2, avatar: 'A' },
-  { id: 2, name: 'Dr. Sara Mohamed', email: 'sara.mohamed@guc.edu.eg', role: 'Course Instructor', lastMessage: 'Please review the project details.', time: 'Yesterday', unread: 0, avatar: 'S' },
-  { id: 3, name: 'Omar Hassan', email: 'omar.hassan@student.guc.edu.eg', role: 'Student', lastMessage: 'I applied for the backend role.', time: 'Apr 28', unread: 1, avatar: 'O' },
-  { id: 4, name: 'Mariam Samir', email: 'mariam.samir@student.guc.edu.eg', role: 'Student', lastMessage: 'Looking forward to hearing from you.', time: 'Apr 27', unread: 0, avatar: 'M' },
+  { id: 'email-ahmed.ali@student.guc.edu.eg', name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', lastMessage: 'Thank you for reviewing my project!', time: 'Today, 10:30 AM', unread: 2, avatar: 'AA' },
+  { id: 'email-omar.khaled@student.guc.edu.eg', name: 'Omar Khaled', email: 'omar.khaled@student.guc.edu.eg', role: 'Student', lastMessage: 'Can I ask about my bachelor project review?', time: 'Yesterday', unread: 1, avatar: 'OK' },
+  { id: 'email-mariam.hassan@student.guc.edu.eg', name: 'Mariam Hassan', email: 'mariam.hassan@student.guc.edu.eg', role: 'Student', lastMessage: 'I uploaded the updated project version.', time: 'Apr 28', unread: 0, avatar: 'MH' },
+  { id: 'email-khaled.nour@guc.edu.eg', name: 'Dr. Khaled Nour', email: 'khaled.nour@guc.edu.eg', role: 'Course Instructor', lastMessage: 'Can we coordinate on the evaluation?', time: 'Apr 26', unread: 0, avatar: 'KN' },
 ]
 
 const initialMessages = {
-  1: [
-    { id: 1, from: 'them', text: 'Hello! I saw your internship posting for Frontend Developer.', time: 'Today, 10:00 AM' },
-    { id: 2, from: 'me', text: 'Hi Ahmed! Yes, we are currently hiring. Have you applied?', time: 'Today, 10:10 AM' },
-    { id: 3, from: 'them', text: 'I just submitted my application. Thank you for the opportunity!', time: 'Today, 10:30 AM' },
+  'email-ahmed.ali@student.guc.edu.eg': [
+    { id: 1, from: 'them', text: 'Good morning Dr. Sara, I sent you a project invitation for AI Study Planner.', time: 'Today, 10:00 AM' },
+    { id: 2, from: 'me', text: 'Thank you Ahmed, I will check it today.', time: 'Today, 10:10 AM' },
+    { id: 3, from: 'them', text: 'Thank you for reviewing my project!', time: 'Today, 10:30 AM' },
   ],
-  2: [
-    { id: 1, from: 'them', text: 'Please review the project details I shared earlier.', time: 'Yesterday, 2:00 PM' },
-    { id: 2, from: 'me', text: 'Will do, thank you Dr. Sara.', time: 'Yesterday, 3:00 PM' },
+  'email-omar.khaled@student.guc.edu.eg': [
+    { id: 1, from: 'them', text: 'Good morning Dr. Sara, I wanted to ask about the next step for my bachelor project review.', time: 'Yesterday, 2:00 PM' },
   ],
-  3: [
-    { id: 1, from: 'them', text: 'I applied for the backend developer role.', time: 'Apr 28, 4:15 PM' },
+  'email-mariam.hassan@student.guc.edu.eg': [
+    { id: 1, from: 'them', text: 'I uploaded the updated project version.', time: 'Apr 28, 4:15 PM' },
   ],
-  4: [
-    { id: 1, from: 'me', text: 'Hi Mariam, we received your application!', time: 'Apr 27, 11:00 AM' },
-    { id: 2, from: 'them', text: 'Looking forward to hearing from you.', time: 'Apr 27, 11:30 AM' },
+  'email-khaled.nour@guc.edu.eg': [
+    { id: 1, from: 'them', text: 'Hi Sara, can we coordinate on the bachelor project evaluation this week?', time: 'Apr 26, 11:30 AM' },
   ],
 }
 
@@ -66,21 +64,21 @@ function getSafeChatId(user) {
   return `user-${user.id}`
 }
 
-function MessagesPage({ setNotifications }) {
+function MessagesPage({ setNotifications, embedded = false, startChatWith = null }) {
   const { currentUser, addNotification } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-
   const [sidebarOpen, setSidebarOpen] = useState(true)
 
-  const incomingChatUser = location.state?.startChatWith
-  const returnTo = location.state?.returnTo || '/student/dashboard'
-  const returnLabel = location.state?.returnLabel || 'Back to Dashboard'
+  const incomingChatUser = startChatWith || location.state?.startChatWith
+  const isStudent = currentUser?.role === 'student'
+  const showStudentSidebar = !embedded && isStudent
+  const returnTo = location.state?.returnTo || (isStudent ? '/student/dashboard' : '/instructor-dashboard')
+  const returnLabel = location.state?.returnLabel || (isStudent ? 'Back to Dashboard' : 'Back to Instructor Dashboard')
 
   const currentUserName = `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim()
   const currentUserEmail = currentUser?.email || ''
   const storageUserKey = currentUser?.id || 'guest'
-
   const contactsStorageKey = `guchub_message_contacts_${storageUserKey}`
   const messagesStorageKey = `guchub_message_threads_${storageUserKey}`
 
@@ -100,9 +98,7 @@ function MessagesPage({ setNotifications }) {
     return sameEmail || sameName
   }
 
-  const cleanContacts = (list) => {
-    return list.filter(contact => !isCurrentUser(contact))
-  }
+  const cleanContacts = (list) => list.filter(contact => !isCurrentUser(contact))
 
   const [selectedContactId, setSelectedContactId] = useState(null)
 
@@ -133,39 +129,33 @@ function MessagesPage({ setNotifications }) {
   }, [messages, messagesStorageKey])
 
   useEffect(() => {
-    if (!incomingChatUser) return
-
-    if (isCurrentUser(incomingChatUser)) {
-      setSelectedContactId(null)
-      return
-    }
+    if (!incomingChatUser || isCurrentUser(incomingChatUser)) return
 
     const chatId = getSafeChatId(incomingChatUser)
 
     const newContact = {
       id: chatId,
       name: incomingChatUser.name,
-      email: incomingChatUser.email,
+      email: incomingChatUser.email || '',
       role: incomingChatUser.role || 'Student',
       avatar: incomingChatUser.avatar || getAvatar(incomingChatUser.name),
-      lastMessage: '',
-      time: 'Now',
+      lastMessage: incomingChatUser.firstMessage || '',
+      time: 'From notification',
       unread: 0,
     }
 
     setContacts(prev => {
       const withoutSelf = cleanContacts(prev)
-
-      const alreadyExists = withoutSelf.some(c =>
+      const exists = withoutSelf.some(c =>
         c.id === chatId ||
         c.email === incomingChatUser.email ||
         c.name === incomingChatUser.name
       )
 
-      if (alreadyExists) {
+      if (exists) {
         return withoutSelf.map(c =>
           c.id === chatId || c.email === incomingChatUser.email || c.name === incomingChatUser.name
-            ? { ...c, unread: 0 }
+            ? { ...c, ...newContact, unread: 0 }
             : c
         )
       }
@@ -175,7 +165,16 @@ function MessagesPage({ setNotifications }) {
 
     setMessages(prev => ({
       ...prev,
-      [chatId]: prev[chatId] || [],
+      [chatId]: prev[chatId] && prev[chatId].length > 0
+        ? prev[chatId]
+        : [
+            {
+              id: Date.now(),
+              from: 'them',
+              text: incomingChatUser.firstMessage || 'Hello Dr. Sara, I sent you a private message.',
+              time: 'From notification',
+            },
+          ],
     }))
 
     setSelectedContactId(chatId)
@@ -227,7 +226,12 @@ function MessagesPage({ setNotifications }) {
       unread: 0,
     }
 
-    setContacts(prev => [newContact, ...cleanContacts(prev)])
+    setContacts(prev => {
+      const exists = prev.some(c => c.id === chatId || c.email === user.email || c.name === user.name)
+      if (exists) return prev
+      return [newContact, ...cleanContacts(prev)]
+    })
+
     setMessages(prev => ({ ...prev, [chatId]: prev[chatId] || [] }))
     setSelectedContactId(chatId)
     setSearch('')
@@ -235,7 +239,7 @@ function MessagesPage({ setNotifications }) {
 
   const pushNotification = (contactName) => {
     if (currentUser?.role === 'student') {
-      addNotification({
+      addNotification?.({
         userId: currentUser?.id,
         type: 'message',
         message: `${contactName} sent you a new message.`,
@@ -248,10 +252,10 @@ function MessagesPage({ setNotifications }) {
         id: Date.now(),
         title: 'New message received',
         message: `${contactName} sent you a new message.`,
-        type: 'Message',
-        date: timeStr,
-        unread: true,
-        target: 'Messages',
+        type: 'message',
+        createdAt: timeStr,
+        read: false,
+        target: 'messages',
       }, ...prev])
     }
   }
@@ -305,7 +309,7 @@ function MessagesPage({ setNotifications }) {
       )
 
       pushNotification(contactName)
-    }, 2000)
+    }, 1200)
   }
 
   const handleKeyDown = (e) => {
@@ -315,90 +319,50 @@ function MessagesPage({ setNotifications }) {
     }
   }
 
-  const backButtonEvents = {
-    onMouseEnter: e => {
-      e.currentTarget.style.backgroundColor = colors.primary
-      e.currentTarget.style.color = 'white'
-      e.currentTarget.style.borderColor = colors.primary
-    },
-    onMouseLeave: e => {
-      e.currentTarget.style.backgroundColor = colors.card
-      e.currentTarget.style.color = colors.primary
-      e.currentTarget.style.borderColor = colors.border
-    },
-  }
-
-  const showNewSuggestions = newUserSuggestions.length > 0
-
-  const showNoResults =
-    search.trim().length >= 2 &&
-    filteredContacts.length === 0 &&
-    newUserSuggestions.length === 0
-
-  return (
-    <div style={{ display: 'flex', backgroundColor: colors.background, minHeight: '100vh' }}>
-      <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
+  const page = (
+    <div
+      style={{
+        display: 'flex',
+        backgroundColor: colors.background,
+        minHeight: embedded ? 'auto' : '100vh',
+      }}
+    >
+      {showStudentSidebar && (
+        <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
+      )}
 
       <div
         style={{
-          marginLeft: sidebarOpen ? '240px' : '0px',
+          marginLeft: showStudentSidebar && sidebarOpen ? '240px' : '0px',
           flex: 1,
-          padding: '30px 40px',
+          padding: embedded ? '0' : '30px 40px',
           transition: 'margin-left 0.3s',
           minWidth: 0,
         }}
       >
-        {!sidebarOpen && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '15px',
-              marginBottom: '25px',
-              backgroundColor: colors.primary,
-              padding: '12px 20px',
-              borderRadius: '10px',
-            }}
-          >
-            <button
-              onClick={() => setSidebarOpen(true)}
-              style={{
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: 'white',
-                cursor: 'pointer',
-                fontSize: '20px',
-                padding: '0',
-              }}
-            >
-              ☰
-            </button>
-
-            <h2 style={{ color: colors.accent, margin: 0, fontSize: '18px' }}>
-              GUCHub
-            </h2>
+        {showStudentSidebar && !sidebarOpen && (
+          <div style={collapsedBarStyle}>
+            <button onClick={() => setSidebarOpen(true)} style={collapsedMenuButton}>☰</button>
+            <h2 style={{ color: colors.accent, margin: 0, fontSize: '18px' }}>GUCHub</h2>
           </div>
         )}
 
-        <div style={backRowStyle}>
-          <button
-            onClick={() => navigate(returnTo)}
-            style={backButtonStyle}
-            {...backButtonEvents}
-          >
-            ← {returnLabel}
-          </button>
-        </div>
+        {!embedded && (
+          <div style={backRowStyle}>
+            <button onClick={() => navigate(returnTo)} style={backButtonStyle}>
+              ← {returnLabel}
+            </button>
+          </div>
+        )}
 
-        <div style={pageHeaderStyle}>
-          <h1 style={pageTitleStyle}>Messages</h1>
+        {!embedded && (
+          <div style={pageHeaderStyle}>
+            <h1 style={pageTitleStyle}>Messages</h1>
+            <p style={pageSubtitleStyle}>Chat with students, instructors, and other platform users</p>
+          </div>
+        )}
 
-          <p style={pageSubtitleStyle}>
-            Chat with students, instructors, and other platform users
-          </p>
-        </div>
-
-        <div style={containerStyle}>
+        <div style={embedded ? embeddedContainerStyle : containerStyle}>
           <div style={leftPanelStyle}>
             <div style={leftHeaderStyle}>
               <h3 style={chatsHeadingStyle}>Chats</h3>
@@ -448,29 +412,21 @@ function MessagesPage({ setNotifications }) {
                 </div>
               ))}
 
-              {showNewSuggestions && (
+              {newUserSuggestions.length > 0 && (
                 <>
                   <div style={suggestionDividerStyle}>
                     <span style={suggestionDividerTextStyle}>Start a new conversation</span>
                   </div>
 
                   {newUserSuggestions.map(user => (
-                    <div
-                      key={`new-${user.id}`}
-                      onClick={() => startNewChat(user)}
-                      style={newUserItemStyle}
-                    >
-                      <div style={{ ...avatarStyle, backgroundColor: '#7AA874' }}>
-                        {user.avatar}
-                      </div>
+                    <div key={`new-${user.id}`} onClick={() => startNewChat(user)} style={newUserItemStyle}>
+                      <div style={{ ...avatarStyle, backgroundColor: '#7AA874' }}>{user.avatar}</div>
 
                       <div style={contactInfoStyle}>
                         <strong style={contactNameStyle}>{user.name}</strong>
-
                         <div style={{ marginTop: '2px' }}>
                           <span style={contactRoleStyle}>{user.role}</span>
                         </div>
-
                         <p style={{ ...contactPreviewStyle, color: '#7AA874', fontWeight: 'bold', fontStyle: 'normal', marginTop: '4px' }}>
                           Send first message
                         </p>
@@ -480,11 +436,9 @@ function MessagesPage({ setNotifications }) {
                 </>
               )}
 
-              {showNoResults && (
+              {search.trim().length >= 2 && filteredContacts.length === 0 && newUserSuggestions.length === 0 && (
                 <div style={noResultsStyle}>
-                  <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>
-                    No users found matching "{search}".
-                  </p>
+                  <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>No users found matching "{search}".</p>
                 </div>
               )}
             </div>
@@ -495,7 +449,6 @@ function MessagesPage({ setNotifications }) {
               <>
                 <div style={chatHeaderStyle}>
                   <div style={chatHeaderAvatarStyle}>{selectedContact.avatar}</div>
-
                   <div>
                     <h4 style={chatHeaderNameStyle}>{selectedContact.name}</h4>
                     <p style={chatHeaderRoleStyle}>{selectedContact.role}</p>
@@ -505,20 +458,12 @@ function MessagesPage({ setNotifications }) {
                 <div style={messagesAreaStyle}>
                   {currentMessages.length === 0 && (
                     <div style={emptyChatStyle}>
-                      <p style={{ margin: 0, color: '#B0A090', fontSize: '14px' }}>
-                        No messages yet. Start the conversation!
-                      </p>
+                      <p style={{ margin: 0, color: '#B0A090', fontSize: '14px' }}>No messages yet. Start the conversation!</p>
                     </div>
                   )}
 
                   {currentMessages.map(msg => (
-                    <div
-                      key={msg.id}
-                      style={{
-                        display: 'flex',
-                        justifyContent: msg.from === 'me' ? 'flex-end' : 'flex-start',
-                      }}
-                    >
+                    <div key={msg.id} style={{ display: 'flex', justifyContent: msg.from === 'me' ? 'flex-end' : 'flex-start' }}>
                       <div
                         style={{
                           ...bubbleStyle,
@@ -527,18 +472,8 @@ function MessagesPage({ setNotifications }) {
                           borderRadius: msg.from === 'me' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
                         }}
                       >
-                        <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.5' }}>
-                          {msg.text}
-                        </p>
-
-                        <p
-                          style={{
-                            margin: '4px 0 0',
-                            fontSize: '11px',
-                            opacity: 0.7,
-                            textAlign: msg.from === 'me' ? 'right' : 'left',
-                          }}
-                        >
+                        <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.5' }}>{msg.text}</p>
+                        <p style={{ margin: '4px 0 0', fontSize: '11px', opacity: 0.7, textAlign: msg.from === 'me' ? 'right' : 'left' }}>
                           {msg.time}
                         </p>
                       </div>
@@ -555,23 +490,14 @@ function MessagesPage({ setNotifications }) {
                     rows={2}
                     style={messageInputStyle}
                   />
-
-                  <button onClick={sendMessage} style={sendButtonStyle}>
-                    Send
-                  </button>
+                  <button onClick={sendMessage} style={sendButtonStyle}>Send</button>
                 </div>
               </>
             ) : (
               <div style={placeholderStyle}>
                 <div style={{ fontSize: '48px', opacity: 0.4 }}>💬</div>
-
-                <p style={{ margin: '12px 0 4px', color: '#4B3A2F', fontWeight: 'bold', fontSize: '16px' }}>
-                  Your Messages
-                </p>
-
-                <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>
-                  Select a chat or search for someone to message.
-                </p>
+                <p style={{ margin: '12px 0 4px', color: '#4B3A2F', fontWeight: 'bold', fontSize: '16px' }}>Your Messages</p>
+                <p style={{ margin: 0, color: '#8A7B6F', fontSize: '14px' }}>Select a chat or search for someone to message.</p>
               </div>
             )}
           </div>
@@ -579,6 +505,27 @@ function MessagesPage({ setNotifications }) {
       </div>
     </div>
   )
+
+  return page
+}
+
+const collapsedBarStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '15px',
+  marginBottom: '25px',
+  backgroundColor: colors.primary,
+  padding: '12px 20px',
+  borderRadius: '10px',
+}
+
+const collapsedMenuButton = {
+  backgroundColor: 'transparent',
+  border: 'none',
+  color: 'white',
+  cursor: 'pointer',
+  fontSize: '20px',
+  padding: '0',
 }
 
 const backRowStyle = {
@@ -622,6 +569,17 @@ const containerStyle = {
   display: 'grid',
   gridTemplateColumns: '320px 1fr',
   height: 'calc(100vh - 170px)',
+  backgroundColor: colors.card,
+  borderRadius: '14px',
+  overflow: 'hidden',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  border: '1px solid ' + colors.border,
+}
+
+const embeddedContainerStyle = {
+  display: 'grid',
+  gridTemplateColumns: '320px 1fr',
+  height: '620px',
   backgroundColor: colors.card,
   borderRadius: '14px',
   overflow: 'hidden',
