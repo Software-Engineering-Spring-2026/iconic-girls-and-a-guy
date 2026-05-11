@@ -258,31 +258,21 @@ function EditProjectPage() {
           </div>
         )}
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '25px',
-          }}
-        >
-          <div>
-            <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>
-              Edit Project
-            </h1>
-
-            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-              Update your project details
-            </p>
-          </div>
-
+       <div style={{ marginBottom: '25px' }}>
           <button
-            onClick={() => navigate('/student/project/' + id)}
-            style={backButtonStyle}
-            {...backButtonEvents}
-          >
-            ← Back to Project
-          </button>
+             onClick={() => navigate('/student/project/' + id)}
+             style={{
+                 ...backButtonStyle,
+                  marginBottom: '20px',
+             }}
+               {...backButtonEvents}
+           >
+               ← Back to Project
+           </button>
+
+          <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>
+               Edit Project
+         </h1>
         </div>
 
         {successMessage && (

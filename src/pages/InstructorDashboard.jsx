@@ -291,13 +291,14 @@ function InstructorDashboard() {
   const menuItems = [
     { key: 'home', label: 'Home' },
     { key: 'profile', label: 'My Profile' },
-    { key: 'courses', label: 'My Courses' },
+    { key: 'search', label: 'Search' },
+    { key: 'courses', label: 'Courses' },
     { key: 'student-projects', label: 'Student Projects' },
     { key: 'recommended', label: 'Recommended' },
     { key: 'messages', label: 'Messages' },
     { key: 'notifications', label: 'Notifications' },
     { key: 'invitations', label: 'Invitations' },
-    { key: 'search', label: 'Search' },
+    
   ]
 
   const totalCourses = COURSE_CATALOG.length
@@ -875,7 +876,7 @@ function InstructorDashboard() {
   const getPageTitle = () => {
     if (activeTab === 'home') return 'Instructor Dashboard'
     if (activeTab === 'profile') return 'My Profile'
-    if (activeTab === 'courses') return 'My Courses'
+    if (activeTab === 'courses') return 'Courses'
     if (activeTab === 'student-projects') return 'Student Projects'
     if (activeTab === 'recommended') return selectedRecommendedProject ? 'Project Details' : 'Recommended Projects'
     if (activeTab === 'messages') return 'Messages'
@@ -1566,92 +1567,161 @@ function InstructorDashboard() {
   }
 
   const renderCoursesSection = () => {
-    const linkedCoursesList = COURSE_CATALOG.filter(course => linkedCourseCodes.has(course.code))
+  const linkedCoursesList = COURSE_CATALOG.filter(course =>
+    linkedCourseCodes.has(course.code)
+  )
 
-    return (
-      <div>
-        <div style={catalogCard}>
-          <div style={catalogHeader}>
-            <div>
-              <h3 style={{ ...courseSectionTitle, margin: '0 0 6px 0' }}>
-                All Courses
-              </h3>
-
-              <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>
-                View all courses with their course codes and link or unlink yourself as a course instructor.
-              </p>
-            </div>
-
-            <span style={courseCountBadge}>{linkedCoursesList.length} linked</span>
+  return (
+    <div>
+      {/* Table 1: My Linked Courses */}
+      <div style={catalogCard}>
+        <div style={catalogHeader}>
+          <div>
+            <h3 style={{ ...courseSectionTitle, margin: '0 0 6px 0' }}>
+              My Linked Courses
+            </h3>
           </div>
 
-          <input
-            value={courseCatalogQuery}
-            onChange={(e) => setCourseCatalogQuery(e.target.value)}
-            placeholder="Search by course name, course code, or department..."
-            style={catalogSearchInput}
-          />
+          <span style={courseCountBadge}>
+            {linkedCoursesList.length} linked
+          </span>
+        </div>
 
-          <div style={courseTableWrapper}>
-            <div style={courseTableHeader}>
-              <div>Course Code</div>
-              <div>Course Name</div>
-              <div>Department</div>
-              <div>Status</div>
-              <div style={{ textAlign: 'right' }}>Action</div>
+        <div style={courseTableWrapper}>
+          <div style={courseTableHeader}>
+            <div>Course Code</div>
+            <div>Course Name</div>
+            <div>Department</div>
+            <div>Status</div>
+            <div style={{ textAlign: 'right' }}>Action</div>
+          </div>
+
+          {linkedCoursesList.length === 0 ? (
+            <div style={emptyCoursesState}>
+              You are not linked to any courses yet.
             </div>
+          ) : (
+            linkedCoursesList.map(course => (
+              <div key={course.code} style={courseTableRow}>
+                <div>
+                  <span style={courseCodePill}>{course.code}</span>
+                </div>
 
-            {filteredCourseCatalog.length === 0 ? (
-              <div style={emptyCoursesState}>
-                No courses found. Try another search.
+                <div>
+                  <p style={{ color: colors.primary, margin: '0 0 4px 0', fontWeight: 'bold', fontSize: '14px' }}>
+                    {course.name}
+                  </p>
+
+                  <p style={{ color: colors.secondaryText, margin: 0, fontSize: '12px' }}>
+                    {course.type}
+                  </p>
+                </div>
+
+                <div style={{ color: colors.secondaryText, fontSize: '13px' }}>
+                  {course.department}
+                </div>
+
+                <div>
+                  <span style={courseStatusBadge('linked')}>
+                    Linked
+                  </span>
+                </div>
+
+                <div style={{ textAlign: 'right' }}>
+                  <button
+                    onClick={() => toggleCourseLink(course)}
+                    style={catalogSecondaryButton}
+                  >
+                    Unlink
+                  </button>
+                </div>
               </div>
-            ) : (
-              filteredCourseCatalog.map(course => {
-                const isLinked = linkedCourseCodes.has(course.code)
-
-                return (
-                  <div key={course.code} style={courseTableRow}>
-                    <div>
-                      <span style={courseCodePill}>{course.code}</span>
-                    </div>
-
-                    <div>
-                      <p style={{ color: colors.primary, margin: '0 0 4px 0', fontWeight: 'bold', fontSize: '14px' }}>
-                        {course.name}
-                      </p>
-
-                      <p style={{ color: colors.secondaryText, margin: 0, fontSize: '12px' }}>
-                        {course.type}
-                      </p>
-                    </div>
-
-                    <div style={{ color: colors.secondaryText, fontSize: '13px' }}>
-                      {course.department}
-                    </div>
-
-                    <div>
-                      <span style={courseStatusBadge(isLinked ? 'linked' : 'available')}>
-                        {isLinked ? 'Linked' : 'Not Linked'}
-                      </span>
-                    </div>
-
-                    <div style={{ textAlign: 'right' }}>
-                      <button
-                        onClick={() => toggleCourseLink(course)}
-                        style={isLinked ? catalogSecondaryButton : catalogPrimaryButton}
-                      >
-                        {isLinked ? 'Unlink' : 'Link'}
-                      </button>
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
+            ))
+          )}
         </div>
       </div>
-    )
-  }
+
+      {/* Table 2: All Courses */}
+      <div style={{ ...catalogCard, marginTop: '25px' }}>
+        <div style={catalogHeader}>
+          <div>
+            <h3 style={{ ...courseSectionTitle, margin: '0 0 6px 0' }}>
+              All Courses
+            </h3>
+          </div>
+
+          <span style={courseCountBadge}>
+            {COURSE_CATALOG.length} courses
+          </span>
+        </div>
+
+        <input
+          value={courseCatalogQuery}
+          onChange={(e) => setCourseCatalogQuery(e.target.value)}
+          placeholder="Search by course name, course code, or department..."
+          style={catalogSearchInput}
+        />
+
+        <div style={courseTableWrapper}>
+          <div style={courseTableHeader}>
+            <div>Course Code</div>
+            <div>Course Name</div>
+            <div>Department</div>
+            <div>Status</div>
+            <div style={{ textAlign: 'right' }}>Action</div>
+          </div>
+
+          {filteredCourseCatalog.length === 0 ? (
+            <div style={emptyCoursesState}>
+              No courses found. Try another search.
+            </div>
+          ) : (
+            filteredCourseCatalog.map(course => {
+              const isLinked = linkedCourseCodes.has(course.code)
+
+              return (
+                <div key={course.code} style={courseTableRow}>
+                  <div>
+                    <span style={courseCodePill}>{course.code}</span>
+                  </div>
+
+                  <div>
+                    <p style={{ color: colors.primary, margin: '0 0 4px 0', fontWeight: 'bold', fontSize: '14px' }}>
+                      {course.name}
+                    </p>
+
+                    <p style={{ color: colors.secondaryText, margin: 0, fontSize: '12px' }}>
+                      {course.type}
+                    </p>
+                  </div>
+
+                  <div style={{ color: colors.secondaryText, fontSize: '13px' }}>
+                    {course.department}
+                  </div>
+
+                  <div>
+                    <span style={courseStatusBadge(isLinked ? 'linked' : 'available')}>
+                      {isLinked ? 'Linked' : 'Not Linked'}
+                    </span>
+                  </div>
+
+                  <div style={{ textAlign: 'right' }}>
+                    <button
+                      onClick={() => toggleCourseLink(course)}
+                      style={isLinked ? catalogSecondaryButton : catalogPrimaryButton}
+                    >
+                      {isLinked ? 'Unlink' : 'Link'}
+                    </button>
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
   const renderStudentProjectsSection = () => {
     const selectedTaskProject = studentProjects.find(project => project.id === selectedTaskProjectId)
@@ -1832,12 +1902,6 @@ function InstructorDashboard() {
     return (
       <div>
         <div style={studentProjectsTopBar}>
-          <div>
-            <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px' }}>
-              Review, rate, flag, and inspect task submissions for student projects.
-            </p>
-          </div>
-
           <span style={studentProjectsCountBadge}>
             {studentProjects.length} Projects
           </span>
@@ -2073,6 +2137,8 @@ function InstructorDashboard() {
 
   const renderNotificationsSection = () => {
     const unreadCount = notifications.filter(n => !n.read).length
+    const allNotificationsRead = unreadCount === 0
+    const allNotificationsUnread = unreadCount === notifications.length
 
     const filteredNotifications = notifications.filter(n => {
       if (notificationFilter === 'unread') return !n.read
@@ -2084,53 +2150,64 @@ function InstructorDashboard() {
     return (
       <div>
         <div style={notificationActionsRow}>
-          <div style={notificationUnreadSummaryCard}>
-            <span style={notificationUnreadSummaryLabel}>Unread Notifications</span>
-            <span style={notificationUnreadSummaryNumber}>{notificationsEnabled ? unreadCount : 0}</span>
-          </div>
+  <button
+  onClick={markAllNotificationsRead}
+  disabled={!notificationsEnabled || notifications.length === 0 || allNotificationsRead}
+  style={{
+    ...notificationNormalActionButton,
+    opacity: !notificationsEnabled || notifications.length === 0 || allNotificationsRead ? 0.45 : 1,
+    cursor: !notificationsEnabled || notifications.length === 0 || allNotificationsRead ? 'not-allowed' : 'pointer',
+    backgroundColor: allNotificationsRead ? '#F5F0E8' : colors.card,
+    color: allNotificationsRead ? colors.secondaryText : colors.primary,
+  }}
+>
+  Mark all as read
+</button>
 
-          <button
-            onClick={toggleAllNotificationsReadStatus}
-            disabled={!notificationsEnabled || notifications.length === 0}
-            style={{
-              ...notificationNormalActionButton,
-              opacity: !notificationsEnabled || notifications.length === 0 ? 0.45 : 1,
-              cursor: !notificationsEnabled || notifications.length === 0 ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {unreadCount > 0 ? 'Mark all as read' : 'Mark all as unread'}
-          </button>
+<button
+  onClick={markAllNotificationsUnread}
+  disabled={!notificationsEnabled || notifications.length === 0 || allNotificationsUnread}
+  style={{
+    ...notificationNormalActionButton,
+    opacity: !notificationsEnabled || notifications.length === 0 || allNotificationsUnread ? 0.45 : 1,
+    cursor: !notificationsEnabled || notifications.length === 0 || allNotificationsUnread ? 'not-allowed' : 'pointer',
+    backgroundColor: allNotificationsUnread ? '#F5F0E8' : colors.card,
+    color: allNotificationsUnread ? colors.secondaryText : colors.primary,
+  }}
+>
+  Mark all as unread
+</button>
 
-          <div style={notificationToggleCard}>
-            <span style={notificationToggleLabel}>Notifications</span>
+  <div style={notificationToggleCard}>
+    <span style={notificationToggleLabel}>Notifications</span>
 
-            <div
-              onClick={toggleNotifications}
-              style={{
-                ...notificationSwitch,
-                backgroundColor: notificationsEnabled ? colors.accent : '#D0C8BF',
-              }}
-            >
-              <div
-                style={{
-                  ...notificationSwitchKnob,
-                  left: notificationsEnabled ? '23px' : '3px',
-                }}
-              />
-            </div>
+    <div
+      onClick={toggleNotifications}
+      style={{
+        ...notificationSwitch,
+        backgroundColor: notificationsEnabled ? colors.accent : '#D0C8BF',
+      }}
+    >
+      <div
+        style={{
+          ...notificationSwitchKnob,
+          left: notificationsEnabled ? '23px' : '3px',
+        }}
+      />
+    </div>
 
-            <span
-              style={{
-                color: notificationsEnabled ? colors.accent : colors.secondaryText,
-                fontSize: '12px',
-                fontWeight: 'bold',
-                minWidth: '24px',
-              }}
-            >
-              {notificationsEnabled ? 'ON' : 'OFF'}
-            </span>
-          </div>
-        </div>
+    <span
+      style={{
+        color: notificationsEnabled ? colors.accent : colors.secondaryText,
+        fontSize: '12px',
+        fontWeight: 'bold',
+        minWidth: '24px',
+      }}
+    >
+      {notificationsEnabled ? 'ON' : 'OFF'}
+    </span>
+  </div>
+</div>
 
         {!notificationsEnabled && (
           <div style={notificationsOffBanner}>
@@ -3453,8 +3530,17 @@ function InstructorDashboard() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: colors.background }}>
-      <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <>
+      <style>
+        {`
+          .instructor-sidebar-nav::-webkit-scrollbar {
+            display: none;
+          }
+        `}
+      </style>
+
+      <div style={{ minHeight: '100vh', backgroundColor: colors.background }}>
+        <div style={{ display: 'flex', minHeight: '100vh' }}>
         {sidebarOpen && (
         <aside style={sidebarStyle}>
           <div style={sidebarLogoBlock}>
@@ -3561,7 +3647,7 @@ function InstructorDashboard() {
             </div>
           </div>
 
-          <nav style={sidebarNavStyle}>
+          <nav className="instructor-sidebar-nav" style={sidebarNavStyle}>
             {menuItems.map(item => {
               const isActive = activeTab === item.key
 
@@ -3636,16 +3722,14 @@ function InstructorDashboard() {
                 {getPageTitle()}
               </h1>
 
-              <p style={mainSubtitle}>
-                {getPageSubtitle()}
-              </p>
             </>
           )}
 
           {renderMainContent()}
         </main>
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -4092,6 +4176,8 @@ const sidebarNavStyle = {
   paddingBottom: '12px',
   flex: 1,
   overflowY: 'auto',
+  scrollbarWidth: 'none',
+  msOverflowStyle: 'none',
 }
 
 const sidebarItem = {
@@ -4746,6 +4832,7 @@ const notificationUnreadBadge = {
 
 const notificationActionsRow = {
   display: 'flex',
+  justifyContent: 'flex-end',
   gap: '10px',
   alignItems: 'center',
   flexWrap: 'wrap',

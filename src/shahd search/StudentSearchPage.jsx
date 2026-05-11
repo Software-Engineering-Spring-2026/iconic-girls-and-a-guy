@@ -152,9 +152,13 @@ function StudentSearchPage() {
     )
 
   const filteredInstructors = allInstructors.filter(inst => {
+    const query = instructorQuery.trim().toLowerCase()
+
     const matchesSearch =
-      instructorQuery === '' ||
-      inst.name.toLowerCase().includes(instructorQuery.toLowerCase())
+      query === '' ||
+      inst.name.toLowerCase().includes(query) ||
+      inst.email.toLowerCase().includes(query) ||
+      inst.courses.some(course => course.toLowerCase().includes(query))
 
     const matchesCourse =
       selectedCourseFilter === '' ||
@@ -213,394 +217,123 @@ function StudentSearchPage() {
     </div>
   )
 
-  if (selectedProject) {
-    return layout(
-      <>
-        <button
-          onClick={() => setSelectedProject(null)}
-          style={backBtn}
-          {...backButtonEvents}
-        >
-          ← Back to Results
-        </button>
+ if (selectedProject) {
+  return layout(
+    <>
+      <button
+        onClick={() => setSelectedProject(null)}
+        style={backBtn}
+        onMouseEnter={e => {
+          e.currentTarget.style.backgroundColor = colors.primary
+          e.currentTarget.style.color = 'white'
+          e.currentTarget.style.borderColor = colors.primary
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.backgroundColor = colors.card
+          e.currentTarget.style.color = colors.primary
+          e.currentTarget.style.borderColor = colors.border
+        }}
+      >
+        ← Back to Results
+      </button>
 
-        <div style={card}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
-            <div>
-              <h1 style={{ color: colors.primary, fontSize: '24px', margin: '0 0 8px 0' }}>
-                {selectedProject.title}
-              </h1>
-
-              <span style={typeBadge(selectedProject.type)}>
+      {/* Project Header — matches ProjectDetailsPage */}
+      <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '25px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
+              <h1 style={{ color: colors.primary, margin: 0, fontSize: '24px' }}>{selectedProject.title}</h1>
+              <span style={{
+                backgroundColor: selectedProject.type === 'bachelor' ? '#EDE7F6' : '#E8F5E9',
+                color: selectedProject.type === 'bachelor' ? '#4527A0' : '#2C7A4B',
+                padding: '2px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold',
+              }}>
                 {selectedProject.type === 'bachelor' ? 'Bachelor Project' : 'Course Project'}
               </span>
             </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-              <div style={{ color: '#F5A623', fontSize: '20px' }}>
-                {renderStars(selectedProject.rating)}
-              </div>
-
-              <div style={{ color: colors.secondaryText, fontSize: '13px' }}>
-                {selectedProject.rating}/5
-              </div>
-
-              <button
-                onClick={(e) => toggleFavProject(e, selectedProject.id)}
-                style={favBtnStyle(favProjectIds.includes(selectedProject.id))}
-              >
-                {favProjectIds.includes(selectedProject.id) ? '♥ Saved' : '♡ Save to Favorites'}
-              </button>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
-            {[
-              ['Course', selectedProject.course],
-              ['Instructor', selectedProject.instructor],
-              ['Student', selectedProject.studentName],
-              ['Created', selectedProject.createdAt],
-            ].map(([label, value], i) => (
-              <div key={i} style={{ backgroundColor: colors.background, borderRadius: '8px', padding: '12px' }}>
-                <div style={{ color: colors.secondaryText, fontSize: '11px', marginBottom: '4px' }}>
-                  {label}
-                </div>
-
-                <div style={{ color: colors.primary, fontWeight: 'bold', fontSize: '13px' }}>
-                  {value}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <p style={{ color: colors.text, fontSize: '14px', lineHeight: '1.7', marginBottom: '20px' }}>
-            {selectedProject.description}
-          </p>
-
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
-            {selectedProject.programmingLanguages.map((lang, i) => (
-              <span key={i} style={tag}>
-                {lang}
-              </span>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            {selectedProject.githubLink && (
-              <a href={selectedProject.githubLink} target="_blank" rel="noreferrer" style={primaryBtn}>
-                GitHub →
-              </a>
-            )}
-
-            {selectedProject.demoVideo && (
-              <a href={selectedProject.demoVideo} target="_blank" rel="noreferrer" style={accentBtn}>
-                Demo →
-              </a>
-            )}
-
-            {selectedProject.thesis && (
-              <button style={blueBtn}>
-                Download Thesis
-              </button>
-            )}
-          </div>
-        </div>
-      </>
-    )
-  }
-
-  if (selectedPortfolio) {
-    const portfolioProjects = allProjects.filter(
-      p =>
-        p.studentName === selectedPortfolio.studentName ||
-        p.studentEmail === selectedPortfolio.email
-    )
-
-    const ownPortfolio = isOwnPortfolio(selectedPortfolio)
-
-    return layout(
-      <>
-        <button
-          onClick={() => setSelectedPortfolio(null)}
-          style={backBtn}
-          {...backButtonEvents}
-        >
-          ← Back to Results
-        </button>
-
-        <div style={{ maxWidth: '900px' }}>
-          <div style={{ ...card, padding: 0, overflow: 'hidden', marginBottom: '16px' }}>
-            <div
-              style={{
-                height: '130px',
-                background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)',
-              }}
-            />
-
-            <div style={{ padding: '0 30px 25px', position: 'relative' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '16px' }}>
-                <div style={{ position: 'relative', marginTop: '-45px' }}>
-                  {selectedPortfolio.photo ? (
-                    <img
-                      src={selectedPortfolio.photo}
-                      alt="Profile"
-                      style={{
-                        width: '90px',
-                        height: '90px',
-                        borderRadius: '50%',
-                        objectFit: 'cover',
-                        border: '4px solid ' + colors.card,
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: '90px',
-                        height: '90px',
-                        borderRadius: '50%',
-                        backgroundColor: avatarColors[selectedPortfolio.id % avatarColors.length],
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '32px',
-                        fontWeight: 'bold',
-                        color: 'white',
-                        border: '4px solid ' + colors.card,
-                      }}
-                    >
-                      {getInitials(selectedPortfolio.studentName)}
-                    </div>
-                  )}
-                </div>
-
-                {!ownPortfolio && (
-                  <button
-                    onClick={(e) => toggleFavPortfolio(e, selectedPortfolio.id)}
-                    style={favBtnStyle(favPortfolioIds.includes(selectedPortfolio.id))}
-                  >
-                    {favPortfolioIds.includes(selectedPortfolio.id) ? '♥ Saved' : '♡ Save to Favorites'}
-                  </button>
-                )}
-              </div>
-
-              <h2 style={{ color: colors.primary, margin: '0 0 3px 0', fontSize: '22px', fontWeight: 'bold' }}>
-                {selectedPortfolio.studentName}
-              </h2>
-
-              <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px', fontWeight: '500' }}>
-                {selectedPortfolio.major || 'No major added'}
-              </p>
-
-              <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>
-                {selectedPortfolio.email} • German University in Cairo
-              </p>
-
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '14px' }}>
-                {selectedPortfolio.linkedIn && (
-                  <a
-                    href={selectedPortfolio.linkedIn}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={linkedInBtn}
-                  >
-                    LinkedIn Profile →
-                  </a>
-                )}
-
-                {!ownPortfolio && (
-                  <button
-                    onClick={() =>
-                      navigate('/messages', {
-                        state: {
-                          startChatWith: {
-                            id: selectedPortfolio.id,
-                            name: selectedPortfolio.studentName,
-                            email: selectedPortfolio.email,
-                            role: 'Student',
-                            avatar: getInitials(selectedPortfolio.studentName),
-                          },
-                          returnTo: '/student/search',
-                          returnLabel: 'Back to Search',
-                        },
-                      })
-                    }
-                    style={messageBtn}
-                  >
-                    Send Message
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div style={{ ...card, marginBottom: '16px', padding: '25px 30px' }}>
-            <h3 style={{ color: colors.primary, margin: '0 0 12px 0', fontSize: '16px', fontWeight: 'bold' }}>
-              About
-            </h3>
-
-            <p
-              style={{
-                color: selectedPortfolio.bio ? colors.text : colors.secondaryText,
-                margin: 0,
-                fontSize: '14px',
-                lineHeight: '1.6',
-                fontStyle: selectedPortfolio.bio ? 'normal' : 'italic',
-              }}
-            >
-              {selectedPortfolio.bio || 'No bio added yet'}
+            <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '14px' }}>
+              {selectedProject.course} • by {selectedProject.studentName}
             </p>
-          </div>
-
-          <div style={{ ...card, marginBottom: '16px', padding: '25px 30px' }}>
-            <h3 style={{ color: colors.primary, margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>
-              Skills
-            </h3>
-
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {selectedPortfolio.skills && selectedPortfolio.skills.length > 0 ? (
-                selectedPortfolio.skills.map((skill, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      backgroundColor: colors.background,
-                      color: colors.primary,
-                      padding: '5px 14px',
-                      borderRadius: '20px',
-                      fontSize: '13px',
-                      border: '1px solid ' + colors.border,
-                      fontWeight: '500',
-                    }}
-                  >
-                    {skill}
-                  </span>
-                ))
-              ) : (
-                <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>
-                  No skills added yet
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div style={{ ...card, padding: '25px 30px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ color: colors.primary, margin: 0, fontSize: '16px', fontWeight: 'bold' }}>
-                Featured Projects
-                <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
-                  ({portfolioProjects.length})
+            <p style={{ color: colors.text, margin: '0 0 12px 0', fontSize: '14px' }}>
+              {selectedProject.description}
+            </p>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {selectedProject.programmingLanguages.map((lang, i) => (
+                <span key={i} style={{ backgroundColor: colors.background, color: colors.accent, padding: '2px 10px', borderRadius: '20px', fontSize: '12px', border: '1px solid ' + colors.border }}>
+                  {lang}
                 </span>
-              </h3>
+              ))}
             </div>
+          </div>
 
-            {portfolioProjects.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '30px 0', borderTop: '1px solid ' + colors.border }}>
-                <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
-                  No featured projects yet
-                </p>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-                {portfolioProjects.map((project) => (
-                  <div
-                    key={project.id}
-                    style={{
-                      padding: '18px 0',
-                      borderTop: '1px solid ' + colors.border,
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      gap: '20px',
-                    }}
-                  >
-                    <div onClick={() => setSelectedProject(project)} style={{ cursor: 'pointer', flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                        <h4 style={{ color: colors.primary, margin: 0, fontSize: '15px', fontWeight: 'bold' }}>
-                          {project.title}
-                        </h4>
-
-                        {project.type === 'bachelor' && (
-                          <span style={{ backgroundColor: '#EDE7F6', color: '#4527A0', padding: '1px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
-                            Bachelor
-                          </span>
-                        )}
-
-                        {project.rating > 0 && (
-                          <span style={{ color: colors.accent, fontSize: '13px', fontWeight: 'bold' }}>
-                            ⭐ {project.rating}/5
-                          </span>
-                        )}
-                      </div>
-
-                      <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '12px' }}>
-                        {project.course}
-                      </p>
-
-                      <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px', lineHeight: '1.5' }}>
-                        {project.description}
-                      </p>
-
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                        {project.programmingLanguages.map((lang, i) => (
-                          <span
-                            key={i}
-                            style={{
-                              backgroundColor: colors.background,
-                              color: colors.secondaryText,
-                              padding: '2px 10px',
-                              borderRadius: '12px',
-                              fontSize: '12px',
-                              border: '1px solid ' + colors.border,
-                            }}
-                          >
-                            {lang}
-                          </span>
-                        ))}
-
-                        {project.githubLink && (
-                          <a
-                            href={project.githubLink}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={e => e.stopPropagation()}
-                            style={{
-                              color: colors.accent,
-                              fontSize: '12px',
-                              fontWeight: 'bold',
-                              textDecoration: 'none',
-                              marginLeft: '4px',
-                            }}
-                          >
-                            GitHub →
-                          </a>
-                        )}
-
-                        {project.demoVideo && (
-                          <a
-                            href={project.demoVideo}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={e => e.stopPropagation()}
-                            style={{
-                              color: colors.accent,
-                              fontSize: '12px',
-                              fontWeight: 'bold',
-                              textDecoration: 'none',
-                            }}
-                          >
-                            Demo →
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Rating + Favorites */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+            {selectedProject.rating > 0 && (
+              <>
+                <div style={{ color: '#F5A623', fontSize: '20px' }}>{renderStars(selectedProject.rating)}</div>
+                <div style={{ color: colors.secondaryText, fontSize: '13px' }}>{selectedProject.rating}/5 ⭐</div>
+              </>
             )}
+            <button
+              onClick={(e) => toggleFavProject(e, selectedProject.id)}
+              style={favBtnStyle(favProjectIds.includes(selectedProject.id))}
+            >
+              {favProjectIds.includes(selectedProject.id) ? '♥ Saved' : '♡ Save to Favorites'}
+            </button>
           </div>
         </div>
-      </>
-    )
-  }
+
+        {/* Info Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '12px', marginTop: '20px', paddingTop: '20px', borderTop: '1px solid ' + colors.border }}>
+          {[
+            ['Course', selectedProject.course],
+            ['Instructor', selectedProject.instructor],
+            ['Student', selectedProject.studentName],
+            ['Created', selectedProject.createdAt],
+          ].map(([label, value], i) => (
+            <div key={i} style={{ backgroundColor: colors.background, borderRadius: '8px', padding: '12px' }}>
+              <div style={{ color: colors.secondaryText, fontSize: '11px', marginBottom: '4px', fontWeight: 'bold' }}>{label}</div>
+              <div style={{ color: colors.primary, fontWeight: 'bold', fontSize: '13px' }}>{value}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Links */}
+        <div style={{ display: 'flex', gap: '12px', marginTop: '15px', paddingTop: '15px', borderTop: '1px solid ' + colors.border, flexWrap: 'wrap' }}>
+          {selectedProject.githubLink && (
+            <a href={selectedProject.githubLink} target="_blank" rel="noreferrer"
+              style={{ backgroundColor: colors.primary, color: 'white', padding: '10px 18px', borderRadius: '8px', textDecoration: 'none', fontSize: '14px', fontWeight: 'bold' }}>
+              GitHub →
+            </a>
+          )}
+          {selectedProject.demoVideo && (
+            <a href={selectedProject.demoVideo} target="_blank" rel="noreferrer"
+              style={{ backgroundColor: colors.accent, color: 'white', padding: '10px 18px', borderRadius: '8px', textDecoration: 'none', fontSize: '14px', fontWeight: 'bold' }}>
+              Demo →
+            </a>
+          )}
+          {selectedProject.thesis && (
+            <button style={{ backgroundColor: '#3F51B5', color: 'white', padding: '10px 18px', borderRadius: '8px', border: 'none', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>
+              Download Thesis
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Details Card */}
+      <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '25px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+        {selectedProject.rating > 0 ? (
+          <div>
+            <h3 style={{ color: colors.primary, marginBottom: '8px' }}>Project Rating</h3>
+            <span style={{ fontSize: '28px', fontWeight: 'bold', color: colors.accent }}>{selectedProject.rating}/5 ⭐</span>
+          </div>
+        ) : (
+          <p style={{ color: colors.secondaryText, textAlign: 'center', margin: 0 }}>No comments or ratings yet</p>
+        )}
+      </div>
+    </>
+  )
+}
 
   if (selectedInstructorDetail) {
     return layout(
@@ -613,74 +346,85 @@ function StudentSearchPage() {
           ← Back to Results
         </button>
 
-        <div style={card}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
-            <div
-              style={{
-                ...avatar(80),
-                backgroundColor: avatarColors[selectedInstructorDetail.id % avatarColors.length],
-                fontSize: '26px',
-              }}
-            >
-              {getInitials(selectedInstructorDetail.name)}
-            </div>
+        <div style={{ maxWidth: '900px' }}>
+          <div style={instructorProfileHeaderCard}>
+            <div style={instructorCoverBar}></div>
 
-            <div>
-              <h1 style={{ color: colors.primary, fontSize: '24px', margin: '0 0 4px 0' }}>
-                {selectedInstructorDetail.name}
-              </h1>
+            <div style={instructorProfileMain}>
+              <div
+                style={{
+                  ...instructorLargeAvatar,
+                  backgroundColor: avatarColors[selectedInstructorDetail.id % avatarColors.length],
+                }}
+              >
+                {getInitials(selectedInstructorDetail.name)}
+              </div>
 
-              <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px' }}>
-                {selectedInstructorDetail.email}
-              </p>
+              <div style={{ flex: 1 , marginTop: '55px'}}>
+                <h1 style={instructorProfileName}>
+                  {selectedInstructorDetail.name}
+                </h1>
 
-              <p style={{ color: colors.accent, margin: 0, fontSize: '13px' }}>
-                {selectedInstructorDetail.education}
-              </p>
+                <p style={instructorProfileRole}>
+                  Course Instructor
+                </p>
+
+                <p style={instructorProfileEmail}>
+                  {selectedInstructorDetail.email}
+                </p>
+              </div>
             </div>
           </div>
 
-          <p style={{ color: colors.text, fontSize: '14px', lineHeight: '1.7', marginBottom: '20px' }}>
-            {selectedInstructorDetail.bio}
-          </p>
+          <div style={instructorProfileSection}>
+            <h3 style={instructorSectionTitle}>Biography</h3>
+            <p style={instructorSectionText}>
+              {selectedInstructorDetail.bio}
+            </p>
+          </div>
 
-          <div style={{ marginBottom: '20px' }}>
-            <h3 style={{ color: colors.primary, fontSize: '16px', marginBottom: '12px' }}>
-              Courses Teaching
-            </h3>
+          <div style={instructorProfileSection}>
+            <h3 style={instructorSectionTitle}>Research Interests</h3>
 
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              {selectedInstructorDetail.courses.map((course, i) => (
-                <div
-                  key={i}
-                  style={{
-                    backgroundColor: course === 'Bachelor Project' ? '#E8F0FE' : colors.background,
-                    border: `1px solid ${course === 'Bachelor Project' ? '#3F51B5' : colors.border}`,
-                    color: course === 'Bachelor Project' ? '#3F51B5' : colors.primary,
-                    padding: '8px 16px',
-                    borderRadius: '8px',
-                    fontSize: '13px',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {course}
-                </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {selectedInstructorDetail.researchInterests.map((interest, i) => (
+                <span key={i} style={tag}>
+                  {interest}
+                </span>
               ))}
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
-            {selectedInstructorDetail.researchInterests.map((interest, i) => (
-              <span key={i} style={tag}>
-                {interest}
-              </span>
-            ))}
+          <div style={instructorProfileSection}>
+            <h3 style={instructorSectionTitle}>Education Background</h3>
+            <p style={instructorSectionText}>
+              {selectedInstructorDetail.education}
+            </p>
           </div>
 
-          <div style={{ backgroundColor: colors.background, borderRadius: '10px', padding: '14px' }}>
-            <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
-              📧 {selectedInstructorDetail.email}
-            </p>
+          <div style={instructorProfileSection}>
+            <div style={instructorLinkedCoursesHeader}>
+              <h3 style={instructorSectionTitle}>
+                Linked Courses ({selectedInstructorDetail.courses.length})
+              </h3>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {selectedInstructorDetail.courses.map((course, i) => (
+                <div key={i} style={instructorLinkedCourseItem}>
+                  <div>
+                    <p style={instructorCourseName}>{course}</p>
+                    <p style={instructorCourseSubtitle}>
+                      Course instructor / supervisor
+                    </p>
+                  </div>
+
+                  <span style={instructorLinkedBadge}>
+                    Linked
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </>
@@ -1016,7 +760,7 @@ function StudentSearchPage() {
         <>
           <input
             type="text"
-            placeholder="Search by instructor name... e.g. Dr. Sara Mohamed"
+            placeholder="Search by instructor name, email, or course... e.g. Sara, sara.mohamed@guc.edu.eg, Internet Applications"
             value={instructorQuery}
             onChange={e => setInstructorQuery(e.target.value)}
             style={searchInput}
@@ -1132,6 +876,122 @@ const EmptyState = () => (
     </p>
   </div>
 )
+
+
+const instructorProfileHeaderCard = {
+  backgroundColor: colors.card,
+  borderRadius: '12px',
+  marginBottom: '18px',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+  overflow: 'visible',
+}
+
+const instructorCoverBar = {
+  height: '75px',
+  backgroundColor: colors.primary,
+  borderRadius: '12px 12px 0 0',
+}
+
+const instructorProfileMain = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '18px',
+  padding: '0 25px 25px 25px',
+  marginTop: '-38px',
+}
+
+const instructorLargeAvatar = {
+  width: '82px',
+  height: '82px',
+  borderRadius: '50%',
+  color: 'white',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: '26px',
+  fontWeight: 'bold',
+  border: '4px solid white',
+  flexShrink: 0,
+}
+
+const instructorProfileName = {
+  color: colors.primary,
+  fontSize: '22px',
+  margin: '0 0 4px 0',
+  fontWeight: 'bold',
+}
+
+const instructorProfileRole = {
+  color: colors.text,
+  fontSize: '13px',
+  margin: '0 0 3px 0',
+  fontWeight: 'bold',
+}
+
+const instructorProfileEmail = {
+  color: colors.secondaryText,
+  fontSize: '13px',
+  margin: 0,
+}
+
+const instructorProfileSection = {
+  backgroundColor: colors.card,
+  borderRadius: '12px',
+  padding: '20px 25px',
+  marginBottom: '18px',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+}
+
+const instructorSectionTitle = {
+  color: colors.primary,
+  fontSize: '15px',
+  margin: '0 0 12px 0',
+  fontWeight: 'bold',
+}
+
+const instructorSectionText = {
+  color: colors.text,
+  fontSize: '14px',
+  lineHeight: '1.6',
+  margin: 0,
+}
+
+const instructorLinkedCoursesHeader = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  marginBottom: '10px',
+}
+
+const instructorLinkedCourseItem = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  borderTop: '1px solid ' + colors.border,
+  padding: '12px 0',
+}
+
+const instructorCourseName = {
+  color: colors.primary,
+  fontSize: '14px',
+  fontWeight: 'bold',
+  margin: '0 0 3px 0',
+}
+
+const instructorCourseSubtitle = {
+  color: colors.secondaryText,
+  fontSize: '12px',
+  margin: 0,
+}
+
+const instructorLinkedBadge = {
+  backgroundColor: '#E8F5E9',
+  color: '#2C7A4B',
+  padding: '4px 12px',
+  borderRadius: '20px',
+  fontSize: '12px',
+  fontWeight: 'bold',
+}
 
 const card = {
   backgroundColor: '#FDFAF5',

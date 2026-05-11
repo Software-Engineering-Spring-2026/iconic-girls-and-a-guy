@@ -327,7 +327,7 @@ function EmployerDashboard() {
     return true
   })
 
-  const menuItems = ['Home', 'Company Profile', 'My Internships', 'Applications', 'Favorites', 'Recommended', 'Statistics', 'Notifications', 'Messages', 'Search']
+  const menuItems = ['Home', 'Company Profile', 'Search', 'My Internships', 'Applications', 'Favorites', 'Recommended', 'Statistics', 'Notifications', 'Messages']
 
   const getPageSubtitle = () => {
     if (selectedSection === 'Home') return `${companyName} employer workspace`
