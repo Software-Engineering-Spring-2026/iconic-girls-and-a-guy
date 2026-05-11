@@ -4,6 +4,10 @@ import { useProjects } from '../../ProjectContext'
 import colors from '../../colors'
 import StudentSidebar from '../../components/StudentSidebar'
 
+const dummyCompletedInternships = [
+  { id: 1, title: 'Frontend Developer Intern', company: 'Microsoft', duration: '1 month', year: '2025', skills: ['React', 'JavaScript', 'CSS'] },
+]
+
 function StatisticsPage() {
   const { currentUser } = useAuth()
   const { projects } = useProjects()
@@ -111,6 +115,7 @@ function StatisticsPage() {
               { label: 'Bachelor Projects', value: totalBachelor, color: '#6A1B9A' },
               { label: 'Flagged', value: totalFlagged, color: '#C62828' },
               { label: 'Avg Rating', value: avgRating ? avgRating + '⭐' : 'N/A', color: colors.accent },
+              { label: 'Internships', value: dummyCompletedInternships.length, color: '#2C7A4B' },
             ].map(s => miniStat(s.label, s.value, s.color))}
           </div>
         </div>
@@ -246,6 +251,37 @@ function StatisticsPage() {
     </div>
   )}
 </div>
+
+        {/* ── COMPLETED INTERNSHIPS ── */}
+        <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '25px', marginBottom: '25px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+          {sectionTitle('Completed Internships', 'Internships you have completed and added to your portfolio')}
+          {dummyCompletedInternships.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '20px 0' }}>
+              <p style={{ color: colors.secondaryText, fontSize: '14px', marginBottom: '12px' }}>No completed internships yet.</p>
+              <a href="/student/search" style={{ backgroundColor: colors.primary, color: 'white', padding: '8px 20px', borderRadius: '8px', fontSize: '13px', textDecoration: 'none', fontWeight: 'bold' }}>Browse Internships</a>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {dummyCompletedInternships.map((internship, i) => (
+                <div key={internship.id} style={{ backgroundColor: colors.background, borderRadius: '10px', padding: '16px 20px', display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                  <div style={{ width: '42px', height: '42px', borderRadius: '50%', backgroundColor: barColors[i % barColors.length], display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '16px', flexShrink: 0 }}>💼</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                      <p style={{ color: colors.primary, fontWeight: 'bold', margin: 0, fontSize: '14px' }}>{internship.title}</p>
+                      <span style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '2px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>Completed</span>
+                    </div>
+                    <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '13px' }}>{internship.company} • {internship.duration} • {internship.year}</p>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {internship.skills.map(skill => (
+                        <span key={skill} style={{ backgroundColor: colors.card, color: colors.accent, border: '1px solid ' + colors.accent, padding: '2px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>{skill}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* ── PER PROJECT STATISTICS ── */}
         <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '25px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>

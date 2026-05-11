@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../AuthContext'
 import colors from '../colors'
 import { allProjects, allPortfolios, allInstructors, allCourses, allMajors } from '../data/searchDummyData'
+import LoadingSpinner from '../components/LoadingSpinner'
+import MessagesPage from './MessagesPage'
 
 const allSkills = [
   'React', 'Node.js', 'MongoDB', 'Python', 'Java', 'MySQL',
@@ -39,11 +41,20 @@ function AdminDashboard() {
 
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [actionFeedback, setActionFeedback] = useState('')
+  const [loadingAction, setLoadingAction] = useState('')
 
   const showActionFeedback = (message) => {
     if (!message) return
     setActionFeedback(message)
-    setTimeout(() => setActionFeedback(''), 3000)
+    setTimeout(() => setActionFeedback(''), 4000)
+  }
+
+  const withLoading = (key, delayMs, fn) => {
+    setLoadingAction(key)
+    setTimeout(() => {
+      fn()
+      setLoadingAction('')
+    }, delayMs)
   }
 
   const openDeleteConfirm = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm }) => {
@@ -818,18 +829,28 @@ const stats = [
   }
 
   const updateEmployerApplicationStatus = (applicationId, newStatus) => {
-    const updatedApplications = employerApplications.map(application =>
-      application.id === applicationId
-        ? { ...application, status: newStatus }
-        : application
-    )
+    const application = employerApplications.find(a => a.id === applicationId)
+    const email = application?.contactEmail || ''
+    const loadingKey = `employer-${applicationId}-${newStatus}`
 
-    saveEmployerApplications(updatedApplications)
-    setEmployerMessage(`Employer application ${newStatus.toLowerCase()} successfully`)
+    withLoading(loadingKey, 1000, () => {
+      const updatedApplications = employerApplications.map(a =>
+        a.id === applicationId ? { ...a, status: newStatus } : a
+      )
+      saveEmployerApplications(updatedApplications)
 
-    if (selectedEmployer?.id === applicationId) {
-      setSelectedEmployer({ ...selectedEmployer, status: newStatus })
-    }
+      if (newStatus === 'Accepted') {
+        setEmployerMessage(`Application submitted — a notification email has been sent to ${email}. Their account will be reviewed and processed shortly.`)
+      } else if (newStatus === 'Rejected') {
+        setEmployerMessage(`Application rejected. A notification email has been sent to ${email} with the decision.`)
+      } else {
+        setEmployerMessage(`Employer application ${newStatus.toLowerCase()} successfully`)
+      }
+
+      if (selectedEmployer?.id === applicationId) {
+        setSelectedEmployer({ ...selectedEmployer, status: newStatus })
+      }
+    })
   }
 
   const viewDocument = (document) => {
@@ -952,74 +973,70 @@ const stats = [
 
     if (!selectedRequest) return
 
-    const previousStatus = selectedRequest.status
+    const loadingKey = `instructor-${requestId}-${decision}`
 
-    const updatedRequests = instructorRequests.map(request =>
-      request.id === requestId
-        ? { ...request, status: decision }
-        : request
-    )
+    withLoading(loadingKey, 1000, () => {
+      const previousStatus = selectedRequest.status
 
-    saveInstructorRequests(updatedRequests)
-
-    const updatedCourses = courses.map(course => {
-      if (course.code !== selectedRequest.courseCode) return course
-
-      if (decision === 'Accepted' && selectedRequest.requestType === 'Link') {
-        return {
-          ...course,
-          instructorEmail: selectedRequest.instructorEmail,
-        }
-      }
-
-      if (decision === 'Accepted' && selectedRequest.requestType === 'Unlink') {
-        return {
-          ...course,
-          instructorEmail: '',
-        }
-      }
-
-      if (
-        (decision === 'Rejected' || decision === 'Pending') &&
-        previousStatus === 'Accepted' &&
-        selectedRequest.requestType === 'Link'
-      ) {
-        return {
-          ...course,
-          instructorEmail:
-            course.instructorEmail === selectedRequest.instructorEmail
-              ? ''
-              : course.instructorEmail,
-        }
-      }
-
-      if (
-        (decision === 'Rejected' || decision === 'Pending') &&
-        previousStatus === 'Accepted' &&
-        selectedRequest.requestType === 'Unlink'
-      ) {
-        return {
-          ...course,
-          instructorEmail: selectedRequest.instructorEmail,
-        }
-      }
-
-      return course
-    })
-
-    saveCourses(updatedCourses)
-
-    if (decision === 'Accepted') {
-      setInstructorRequestMessage(
-        selectedRequest.requestType === 'Link'
-          ? 'Link request accepted and instructor assigned to course'
-          : 'Unlink request accepted and instructor removed from course'
+      const updatedRequests = instructorRequests.map(request =>
+        request.id === requestId
+          ? { ...request, status: decision }
+          : request
       )
-    } else if (decision === 'Rejected') {
-      setInstructorRequestMessage('Instructor request rejected successfully')
-    } else {
-      setInstructorRequestMessage('Instructor request moved back to pending')
-    }
+
+      saveInstructorRequests(updatedRequests)
+
+      const updatedCourses = courses.map(course => {
+        if (course.code !== selectedRequest.courseCode) return course
+
+        if (decision === 'Accepted' && selectedRequest.requestType === 'Link') {
+          return { ...course, instructorEmail: selectedRequest.instructorEmail }
+        }
+
+        if (decision === 'Accepted' && selectedRequest.requestType === 'Unlink') {
+          return { ...course, instructorEmail: '' }
+        }
+
+        if (
+          (decision === 'Rejected' || decision === 'Pending') &&
+          previousStatus === 'Accepted' &&
+          selectedRequest.requestType === 'Link'
+        ) {
+          return {
+            ...course,
+            instructorEmail:
+              course.instructorEmail === selectedRequest.instructorEmail
+                ? ''
+                : course.instructorEmail,
+          }
+        }
+
+        if (
+          (decision === 'Rejected' || decision === 'Pending') &&
+          previousStatus === 'Accepted' &&
+          selectedRequest.requestType === 'Unlink'
+        ) {
+          return { ...course, instructorEmail: selectedRequest.instructorEmail }
+        }
+
+        return course
+      })
+
+      saveCourses(updatedCourses)
+
+      const email = selectedRequest.instructorEmail
+      if (decision === 'Accepted') {
+        setInstructorRequestMessage(
+          selectedRequest.requestType === 'Link'
+            ? `Request accepted — ${selectedRequest.instructorName} assigned to ${selectedRequest.courseCode}. A notification email has been sent to ${email}.`
+            : `Unlink accepted — ${selectedRequest.instructorName} removed from ${selectedRequest.courseCode}. A notification email has been sent to ${email}.`
+        )
+      } else if (decision === 'Rejected') {
+        setInstructorRequestMessage(`Request rejected. A notification email has been sent to ${email} with the decision.`)
+      } else {
+        setInstructorRequestMessage('Request moved back to pending.')
+      }
+    })
   }
 
   const updateProjectStatus = (projectId, newStatus) => {
@@ -2162,6 +2179,7 @@ const stats = [
               'Courses',
               'Instructor Requests',
               'Project Moderation',
+              'Messages',
               'Notifications',
             ].map(item => {
               const isActive = selectedSection === item
@@ -2828,12 +2846,22 @@ const stats = [
                     </div>
 
                     <div style={decisionBoxStyle}>
-                      <button type="button" onClick={() => updateEmployerApplicationStatus(selectedEmployer.id, 'Accepted')} style={saveButtonStyle}>
-                        Accept Application
+                      <button
+                        type="button"
+                        onClick={() => updateEmployerApplicationStatus(selectedEmployer.id, 'Accepted')}
+                        disabled={!!loadingAction}
+                        style={{ ...saveButtonStyle, opacity: loadingAction ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: '8px' }}
+                      >
+                        {loadingAction === `employer-${selectedEmployer.id}-Accepted` ? <><LoadingSpinner size={14} /> Processing…</> : 'Accept Application'}
                       </button>
 
-                      <button type="button" onClick={() => updateEmployerApplicationStatus(selectedEmployer.id, 'Rejected')} style={dangerButtonStyle}>
-                        Reject Application
+                      <button
+                        type="button"
+                        onClick={() => updateEmployerApplicationStatus(selectedEmployer.id, 'Rejected')}
+                        disabled={!!loadingAction}
+                        style={{ ...dangerButtonStyle, opacity: loadingAction ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: '8px' }}
+                      >
+                        {loadingAction === `employer-${selectedEmployer.id}-Rejected` ? <><LoadingSpinner size={14} /> Processing…</> : 'Reject Application'}
                       </button>
                     </div>
                   </>
@@ -3097,29 +3125,36 @@ const stats = [
                       </td>
 
                       <td style={tableCellStyle}>
-                        <select
-                          value={request.status}
-                          onChange={(e) => handleInstructorRequestDecision(request.id, e.target.value)}
-                          style={{
-                            ...statusSelectStyle,
-                            borderColor:
-                              request.status === 'Accepted'
-                                ? '#7AA874'
-                                : request.status === 'Rejected'
-                                  ? '#C0392B'
-                                  : '#C17F3E',
-                            color:
-                              request.status === 'Accepted'
-                                ? '#2F6B3F'
-                                : request.status === 'Rejected'
-                                  ? '#C0392B'
-                                  : '#C17F3E',
-                          }}
-                        >
-                          <option value="Pending">Pending</option>
-                          <option value="Accepted">Accept request</option>
-                          <option value="Rejected">Reject request</option>
-                        </select>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <select
+                            value={request.status}
+                            onChange={(e) => handleInstructorRequestDecision(request.id, e.target.value)}
+                            disabled={loadingAction.startsWith(`instructor-${request.id}`)}
+                            style={{
+                              ...statusSelectStyle,
+                              opacity: loadingAction.startsWith(`instructor-${request.id}`) ? 0.6 : 1,
+                              borderColor:
+                                request.status === 'Accepted'
+                                  ? '#7AA874'
+                                  : request.status === 'Rejected'
+                                    ? '#C0392B'
+                                    : '#C17F3E',
+                              color:
+                                request.status === 'Accepted'
+                                  ? '#2F6B3F'
+                                  : request.status === 'Rejected'
+                                    ? '#C0392B'
+                                    : '#C17F3E',
+                            }}
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Accepted">Accept request</option>
+                            <option value="Rejected">Reject request</option>
+                          </select>
+                          {loadingAction.startsWith(`instructor-${request.id}`) && (
+                            <LoadingSpinner size={14} color={colors.accent} style={{ borderTopColor: colors.accent }} />
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -3246,6 +3281,7 @@ const stats = [
 
         {selectedSection === 'Statistics' && renderStatisticsSection()}
 
+        {selectedSection === 'Messages' && <MessagesPage embedded />}
 
         {selectedSection === 'Search' && renderAdminSearchSection()}
 

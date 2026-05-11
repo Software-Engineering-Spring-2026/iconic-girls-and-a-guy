@@ -504,6 +504,42 @@ function StudentSearchPage() {
               </div>
             )}
           </div>
+
+          {/* Completed Internships */}
+          <div style={{ ...card, padding: '25px 30px' }}>
+            <h3 style={{ ...sectionHeading, marginBottom: '20px' }}>
+              Completed Internships
+              <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
+                ({(selectedPortfolio.completedInternships || []).length})
+              </span>
+            </h3>
+            {(selectedPortfolio.completedInternships || []).length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '20px 0', borderTop: '1px solid ' + colors.border }}>
+                <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0, fontStyle: 'italic' }}>No completed internships yet</p>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                {(selectedPortfolio.completedInternships || []).map((internship) => (
+                  <div key={internship.id} style={{ padding: '16px 0', borderTop: '1px solid ' + colors.border }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                      <div>
+                        <h4 style={{ color: colors.primary, margin: '0 0 3px 0', fontSize: '15px', fontWeight: 'bold' }}>{internship.title}</h4>
+                        <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>{internship.company} · {internship.duration} · {internship.year}</p>
+                      </div>
+                      <span style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold', flexShrink: 0 }}>
+                        Completed
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {internship.skills.map((skill, i) => (
+                        <span key={i} style={profileSkillTag}>{skill}</span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </>
     )

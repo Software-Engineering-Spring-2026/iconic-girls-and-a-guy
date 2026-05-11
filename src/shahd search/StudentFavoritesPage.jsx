@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../AuthContext'
+import { useNavigate } from 'react-router-dom'
 import StudentSidebar from '../components/StudentSidebar'
 import colors from '../colors'
 import { allProjects, allPortfolios } from '../data/searchDummyData'
@@ -10,6 +11,7 @@ const renderStars = (rating) => '★'.repeat(Math.floor(rating)) + '☆'.repeat(
 
 function StudentFavoritesPage() {
   const { currentUser } = useAuth()
+  const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [activeTab, setActiveTab] = useState('projects')
 
@@ -357,7 +359,9 @@ function StudentFavoritesPage() {
         favProjects.length === 0 ? (
           <EmptyState
             message="No favorite projects yet"
-            sub="Go to Search to find and save projects you like"
+            sub="Browse projects and click the heart icon to save ones you like."
+            onAction={() => navigate('/student/search')}
+            actionLabel="Browse Projects"
           />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -419,7 +423,9 @@ function StudentFavoritesPage() {
         favPortfolios.length === 0 ? (
           <EmptyState
             message="No favorite portfolios yet"
-            sub="Go to Search to find and save portfolios you like"
+            sub="Browse student portfolios and save the ones that inspire you."
+            onAction={() => navigate('/student/search')}
+            actionLabel="Browse Portfolios"
           />
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '16px' }}>
@@ -510,7 +516,7 @@ function StudentFavoritesPage() {
   )
 }
 
-const EmptyState = ({ message, sub }) => (
+const EmptyState = ({ message, sub, onAction, actionLabel }) => (
   <div
     style={{
       backgroundColor: colors.card,
@@ -520,15 +526,33 @@ const EmptyState = ({ message, sub }) => (
       boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
     }}
   >
-    <div style={{ fontSize: '48px', marginBottom: '16px' }}>♡</div>
+    <div style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.5 }}>♡</div>
 
     <h3 style={{ color: colors.primary, margin: '0 0 8px 0' }}>
       {message}
     </h3>
 
-    <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px' }}>
+    <p style={{ color: colors.secondaryText, margin: '0 0 20px 0', fontSize: '14px' }}>
       {sub}
     </p>
+
+    {onAction && (
+      <button
+        onClick={onAction}
+        style={{
+          backgroundColor: colors.primary,
+          color: 'white',
+          border: 'none',
+          padding: '10px 24px',
+          borderRadius: '8px',
+          cursor: 'pointer',
+          fontSize: '14px',
+          fontWeight: 'bold',
+        }}
+      >
+        {actionLabel || 'Go to Search'}
+      </button>
+    )}
   </div>
 )
 

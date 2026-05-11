@@ -4,39 +4,122 @@ import { useAuth } from '../AuthContext'
 import StudentSidebar from '../components/StudentSidebar'
 import colors from '../colors'
 
-const allUsers = [
-  { id: 1, name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', avatar: 'AA' },
-  { id: 2, name: 'Dr. Sara Mohamed', email: 'sara.mohamed@guc.edu.eg', role: 'Course Instructor', avatar: 'SM' },
-  { id: 3, name: 'Omar Khaled', email: 'omar.khaled@student.guc.edu.eg', role: 'Student', avatar: 'OK' },
-  { id: 4, name: 'Mariam Hassan', email: 'mariam.hassan@student.guc.edu.eg', role: 'Student', avatar: 'MH' },
-  { id: 5, name: 'Youssef Adel', email: 'youssef.adel@student.guc.edu.eg', role: 'Student', avatar: 'YA' },
-  { id: 6, name: 'Layla Mostafa', email: 'layla.mostafa@student.guc.edu.eg', role: 'Student', avatar: 'LM' },
-  { id: 7, name: 'Dr. Khaled Nour', email: 'khaled.nour@guc.edu.eg', role: 'Course Instructor', avatar: 'KN' },
-  { id: 8, name: 'Nadia Farouk', email: 'nadia.farouk@student.guc.edu.eg', role: 'Student', avatar: 'NF' },
+const allSearchableUsers = [
+  { id: 1, name: 'Ahmed Ali', email: 'ahmed@student.guc.edu.eg', role: 'Student', avatar: 'AA' },
+  { id: 2, name: 'Sara Mohamed', email: 'sara@student.guc.edu.eg', role: 'Student', avatar: 'SM' },
+  { id: 3, name: 'Omar Hassan', email: 'omar@student.guc.edu.eg', role: 'Student', avatar: 'OH' },
+  { id: 4, name: 'Nour Khaled', email: 'nour@student.guc.edu.eg', role: 'Student', avatar: 'NK' },
+  { id: 5, name: 'Dr. Sara Sherif', email: 'dr.sara@guc.edu.eg', role: 'Course Instructor', avatar: 'SS' },
+  { id: 6, name: 'Dr. Ahmed Mostafa', email: 'dr.ahmed@guc.edu.eg', role: 'Course Instructor', avatar: 'AM' },
+  { id: 7, name: 'Admin GUC', email: 'admin@guc.edu.eg', role: 'Admin', avatar: 'AG' },
+  { id: 8, name: 'Microsoft HR', email: 'hr@microsoft.com', role: 'Employer', avatar: 'MS' },
+  { id: 9, name: 'Google HR', email: 'hr@google.com', role: 'Employer', avatar: 'GH' },
 ]
 
-const initialContacts = [
-  { id: 'email-ahmed.ali@student.guc.edu.eg', name: 'Ahmed Ali', email: 'ahmed.ali@student.guc.edu.eg', role: 'Student', lastMessage: 'Thank you for reviewing my project!', time: 'Today, 10:30 AM', unread: 2, avatar: 'AA' },
-  { id: 'email-omar.khaled@student.guc.edu.eg', name: 'Omar Khaled', email: 'omar.khaled@student.guc.edu.eg', role: 'Student', lastMessage: 'Can I ask about my bachelor project review?', time: 'Yesterday', unread: 1, avatar: 'OK' },
-  { id: 'email-mariam.hassan@student.guc.edu.eg', name: 'Mariam Hassan', email: 'mariam.hassan@student.guc.edu.eg', role: 'Student', lastMessage: 'I uploaded the updated project version.', time: 'Apr 28', unread: 0, avatar: 'MH' },
-  { id: 'email-khaled.nour@guc.edu.eg', name: 'Dr. Khaled Nour', email: 'khaled.nour@guc.edu.eg', role: 'Course Instructor', lastMessage: 'Can we coordinate on the evaluation?', time: 'Apr 26', unread: 0, avatar: 'KN' },
-]
+function getInitialDataForUser(user) {
+  if (!user) return { contacts: [], messages: {} }
+  const fn = user.firstName || ''
+  const ln = user.lastName || ''
 
-const initialMessages = {
-  'email-ahmed.ali@student.guc.edu.eg': [
-    { id: 1, from: 'them', text: 'Good morning Dr. Sara, I sent you a project invitation for AI Study Planner.', time: 'Today, 10:00 AM' },
-    { id: 2, from: 'me', text: 'Thank you Ahmed, I will check it today.', time: 'Today, 10:10 AM' },
-    { id: 3, from: 'them', text: 'Thank you for reviewing my project!', time: 'Today, 10:30 AM' },
-  ],
-  'email-omar.khaled@student.guc.edu.eg': [
-    { id: 1, from: 'them', text: 'Good morning Dr. Sara, I wanted to ask about the next step for my bachelor project review.', time: 'Yesterday, 2:00 PM' },
-  ],
-  'email-mariam.hassan@student.guc.edu.eg': [
-    { id: 1, from: 'them', text: 'I uploaded the updated project version.', time: 'Apr 28, 4:15 PM' },
-  ],
-  'email-khaled.nour@guc.edu.eg': [
-    { id: 1, from: 'them', text: 'Hi Sara, can we coordinate on the bachelor project evaluation this week?', time: 'Apr 26, 11:30 AM' },
-  ],
+  if (user.role === 'student') {
+    const contacts = [
+      { id: 'email-dr.sara@guc.edu.eg', name: 'Dr. Sara Sherif', email: 'dr.sara@guc.edu.eg', role: 'Course Instructor', lastMessage: `The deadline is next Friday, ${fn}. Make sure your repo is up to date.`, time: 'Today, 9:05 AM', unread: 1, avatar: 'SS' },
+      { id: 'email-dr.ahmed@guc.edu.eg', name: 'Dr. Ahmed Mostafa', email: 'dr.ahmed@guc.edu.eg', role: 'Course Instructor', lastMessage: 'Please review the normalization lecture before the lab.', time: 'Yesterday', unread: 0, avatar: 'AM' },
+      { id: 'email-omar@student.guc.edu.eg', name: 'Omar Hassan', email: 'omar@student.guc.edu.eg', role: 'Student', lastMessage: 'Perfect, see you Saturday!', time: 'Apr 28', unread: 0, avatar: 'OH' },
+      { id: 'email-nour@student.guc.edu.eg', name: 'Nour Khaled', email: 'nour@student.guc.edu.eg', role: 'Student', lastMessage: 'I shared the study notes on the group.', time: 'Apr 26', unread: 0, avatar: 'NK' },
+    ]
+    const messages = {
+      'email-dr.sara@guc.edu.eg': [
+        { id: 1, from: 'me', text: `Good morning Dr. Sara, I wanted to ask about the bachelor project submission deadline.`, time: 'Today, 8:50 AM' },
+        { id: 2, from: 'them', text: `Good morning ${fn}! The deadline is next Friday. Make sure your repo is up to date.`, time: 'Today, 9:05 AM' },
+      ],
+      'email-dr.ahmed@guc.edu.eg': [
+        { id: 1, from: 'me', text: 'Dr. Ahmed, could you clarify question 3 from the database assignment?', time: 'Yesterday, 2:10 PM' },
+        { id: 2, from: 'them', text: `Sure ${fn}! It is about normalization. Please review the lecture before the lab.`, time: 'Yesterday, 2:45 PM' },
+        { id: 3, from: 'me', text: 'Got it, thank you!', time: 'Yesterday, 2:50 PM' },
+      ],
+      'email-omar@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: `Hey ${fn}, are you free to work on the project this weekend?`, time: 'Apr 28, 11:00 AM' },
+        { id: 2, from: 'me', text: 'Saturday works for me, around 2 PM?', time: 'Apr 28, 11:10 AM' },
+        { id: 3, from: 'them', text: 'Perfect, see you Saturday!', time: 'Apr 28, 11:15 AM' },
+      ],
+      'email-nour@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: `${fn}, I shared the study notes for the upcoming exam on the group.`, time: 'Apr 26, 4:00 PM' },
+        { id: 2, from: 'me', text: 'Thanks Nour, really helpful!', time: 'Apr 26, 4:10 PM' },
+        { id: 3, from: 'them', text: 'No problem, good luck with the prep!', time: 'Apr 26, 4:12 PM' },
+      ],
+    }
+    return { contacts, messages }
+  }
+
+  if (user.role === 'instructor') {
+    const colleagueEmail = user.email === 'dr.sara@guc.edu.eg' ? 'dr.ahmed@guc.edu.eg' : 'dr.sara@guc.edu.eg'
+    const colleagueName = user.email === 'dr.sara@guc.edu.eg' ? 'Dr. Ahmed Mostafa' : 'Dr. Sara Sherif'
+    const colleagueAvatar = user.email === 'dr.sara@guc.edu.eg' ? 'AM' : 'SS'
+    const contacts = [
+      { id: 'email-ahmed@student.guc.edu.eg', name: 'Ahmed Ali', email: 'ahmed@student.guc.edu.eg', role: 'Student', lastMessage: `Thank you for the feedback, Dr. ${ln}!`, time: 'Today, 10:30 AM', unread: 1, avatar: 'AA' },
+      { id: 'email-omar@student.guc.edu.eg', name: 'Omar Hassan', email: 'omar@student.guc.edu.eg', role: 'Student', lastMessage: 'I will submit the revised version by tomorrow.', time: 'Yesterday', unread: 0, avatar: 'OH' },
+      { id: 'email-nour@student.guc.edu.eg', name: 'Nour Khaled', email: 'nour@student.guc.edu.eg', role: 'Student', lastMessage: 'Thank you for the extension, Dr. ' + ln + '!', time: 'Apr 28', unread: 0, avatar: 'NK' },
+      { id: `email-${colleagueEmail}`, name: colleagueName, email: colleagueEmail, role: 'Course Instructor', lastMessage: 'Perfect, see you Thursday!', time: 'Apr 26', unread: 0, avatar: colleagueAvatar },
+    ]
+    const messages = {
+      'email-ahmed@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: `Good morning Dr. ${ln}, I submitted my bachelor project draft. Could you take a look when you have time?`, time: 'Today, 10:00 AM' },
+        { id: 2, from: 'me', text: 'Hi Ahmed! I will review it by end of day. Make sure the abstract section is complete.', time: 'Today, 10:15 AM' },
+        { id: 3, from: 'them', text: `Thank you for the feedback, Dr. ${ln}!`, time: 'Today, 10:30 AM' },
+      ],
+      'email-omar@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: `Dr. ${ln}, I have a question about the architecture diagram in my project.`, time: 'Yesterday, 1:00 PM' },
+        { id: 2, from: 'me', text: 'Omar, the diagram needs to include the database layer. Refer to the lecture slides from week 8.', time: 'Yesterday, 1:30 PM' },
+        { id: 3, from: 'them', text: 'I will submit the revised version by tomorrow.', time: 'Yesterday, 2:00 PM' },
+      ],
+      'email-nour@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: `Dr. ${ln}, I am having trouble with the lab assignment. Can I get a small extension?`, time: 'Apr 28, 3:00 PM' },
+        { id: 2, from: 'me', text: 'I can give you until Monday, Nour. Please submit by 11 PM.', time: 'Apr 28, 3:20 PM' },
+        { id: 3, from: 'them', text: `Thank you for the extension, Dr. ${ln}!`, time: 'Apr 28, 3:25 PM' },
+      ],
+      [`email-${colleagueEmail}`]: [
+        { id: 1, from: 'them', text: `Hi ${fn}, are you available for a faculty meeting this Thursday to discuss the project evaluation criteria?`, time: 'Apr 26, 11:00 AM' },
+        { id: 2, from: 'me', text: 'Thursday works for me, 10 AM in the staff room?', time: 'Apr 26, 11:15 AM' },
+        { id: 3, from: 'them', text: 'Perfect, see you Thursday!', time: 'Apr 26, 11:20 AM' },
+      ],
+    }
+    return { contacts, messages }
+  }
+
+  if (user.role === 'admin') {
+    const contacts = [
+      { id: 'email-ahmed@student.guc.edu.eg', name: 'Ahmed Ali', email: 'ahmed@student.guc.edu.eg', role: 'Student', lastMessage: 'Thank you, the issue is resolved now.', time: 'Today, 11:05 AM', unread: 1, avatar: 'AA' },
+      { id: 'email-dr.sara@guc.edu.eg', name: 'Dr. Sara Sherif', email: 'dr.sara@guc.edu.eg', role: 'Course Instructor', lastMessage: 'Thanks for the quick fix!', time: 'Yesterday', unread: 0, avatar: 'SS' },
+      { id: 'email-hr@microsoft.com', name: 'Microsoft HR', email: 'hr@microsoft.com', role: 'Employer', lastMessage: 'We are waiting for the account activation.', time: 'Apr 28', unread: 0, avatar: 'MS' },
+      { id: 'email-nour@student.guc.edu.eg', name: 'Nour Khaled', email: 'nour@student.guc.edu.eg', role: 'Student', lastMessage: 'Thanks, I can log in now!', time: 'Apr 26', unread: 0, avatar: 'NK' },
+    ]
+    const messages = {
+      'email-ahmed@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: 'Hello Admin, I am unable to log into my account. Could you check what is wrong?', time: 'Today, 10:40 AM' },
+        { id: 2, from: 'me', text: 'Hi Ahmed, I checked your account — it was temporarily locked. I have unlocked it now, please try again.', time: 'Today, 10:55 AM' },
+        { id: 3, from: 'them', text: 'Thank you, the issue is resolved now.', time: 'Today, 11:05 AM' },
+      ],
+      'email-dr.sara@guc.edu.eg': [
+        { id: 1, from: 'them', text: 'Hi Admin, I cannot see the new course batch I was assigned to. Could you verify the setup?', time: 'Yesterday, 9:00 AM' },
+        { id: 2, from: 'me', text: 'Hi Dr. Sara, I have updated your course assignments. You should now see all linked courses in your dashboard.', time: 'Yesterday, 9:25 AM' },
+        { id: 3, from: 'them', text: 'Thanks for the quick fix!', time: 'Yesterday, 9:30 AM' },
+      ],
+      'email-hr@microsoft.com': [
+        { id: 1, from: 'them', text: 'Hello, we submitted our company registration a few days ago but our account still shows as pending.', time: 'Apr 28, 2:00 PM' },
+        { id: 2, from: 'me', text: 'Hi Microsoft HR, your application is under review. You will receive a notification email once approved — typically within 1 business day.', time: 'Apr 28, 2:20 PM' },
+        { id: 3, from: 'them', text: 'We are waiting for the account activation.', time: 'Apr 28, 2:25 PM' },
+      ],
+      'email-nour@student.guc.edu.eg': [
+        { id: 1, from: 'them', text: 'Hi Admin, I forgot my password and the reset email is not arriving. Could you help?', time: 'Apr 26, 10:00 AM' },
+        { id: 2, from: 'me', text: 'Hi Nour, I have reset your password to a temporary one. Please check your GUC email and update it after logging in.', time: 'Apr 26, 10:15 AM' },
+        { id: 3, from: 'them', text: 'Thanks, I can log in now!', time: 'Apr 26, 10:20 AM' },
+      ],
+    }
+    return { contacts, messages }
+  }
+
+  return { contacts: [], messages: {} }
 }
 
 function getNowTime() {
@@ -64,8 +147,8 @@ function getSafeChatId(user) {
   return `user-${user.id}`
 }
 
-function MessagesPage({ setNotifications, embedded = false, startChatWith = null }) {
-  const { currentUser, addNotification } = useAuth()
+function MessagesPage({ embedded = false, startChatWith = null }) {
+  const { currentUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -104,13 +187,13 @@ function MessagesPage({ setNotifications, embedded = false, startChatWith = null
 
   const [contacts, setContacts] = useState(() => {
     const saved = localStorage.getItem(contactsStorageKey)
-    const loadedContacts = saved ? JSON.parse(saved) : initialContacts
+    const loadedContacts = saved ? JSON.parse(saved) : getInitialDataForUser(currentUser).contacts
     return cleanContacts(loadedContacts)
   })
 
   const [messages, setMessages] = useState(() => {
     const saved = localStorage.getItem(messagesStorageKey)
-    return saved ? JSON.parse(saved) : initialMessages
+    return saved ? JSON.parse(saved) : getInitialDataForUser(currentUser).messages
   })
 
   const [newMessage, setNewMessage] = useState('')
@@ -191,7 +274,7 @@ function MessagesPage({ setNotifications, embedded = false, startChatWith = null
   const existingContactNames = new Set(contacts.map(c => c.name))
 
   const newUserSuggestions = search.trim().length >= 2
-    ? allUsers.filter(u =>
+    ? allSearchableUsers.filter(u =>
         !isCurrentUser(u) &&
         !existingContactNames.has(u.name) &&
         u.name.toLowerCase().includes(search.toLowerCase())
@@ -237,29 +320,6 @@ function MessagesPage({ setNotifications, embedded = false, startChatWith = null
     setSearch('')
   }
 
-  const pushNotification = (contactName) => {
-    if (currentUser?.role === 'student') {
-      addNotification?.({
-        userId: currentUser?.id,
-        type: 'message',
-        message: `${contactName} sent you a new message.`,
-      })
-    }
-
-    if (setNotifications) {
-      const timeStr = getNowTime()
-      setNotifications(prev => [{
-        id: Date.now(),
-        title: 'New message received',
-        message: `${contactName} sent you a new message.`,
-        type: 'message',
-        createdAt: timeStr,
-        read: false,
-        target: 'messages',
-      }, ...prev])
-    }
-  }
-
   const sendMessage = () => {
     if (!newMessage.trim() || !selectedContactId) return
 
@@ -284,32 +344,7 @@ function MessagesPage({ setNotifications, embedded = false, startChatWith = null
       )
     )
 
-    const contactName = selectedContact?.name || 'This user'
     setNewMessage('')
-
-    setTimeout(() => {
-      const replyMsg = {
-        id: Date.now() + 1,
-        from: 'them',
-        text: 'Thanks for your message! I will get back to you soon.',
-        time: getNowTime(),
-      }
-
-      setMessages(prev => ({
-        ...prev,
-        [selectedContactId]: [...(prev[selectedContactId] || []), replyMsg],
-      }))
-
-      setContacts(prev =>
-        prev.map(c =>
-          c.id === selectedContactId
-            ? { ...c, lastMessage: replyMsg.text, time: 'Just now', unread: c.unread + 1 }
-            : c
-        )
-      )
-
-      pushNotification(contactName)
-    }, 1200)
   }
 
   const handleKeyDown = (e) => {
@@ -474,12 +509,12 @@ function MessagesPage({ setNotifications, embedded = false, startChatWith = null
                 </div>
 
                 <div style={inputAreaStyle}>
-                  <textarea
+                  <input
+                    type="text"
                     value={newMessage}
                     onChange={e => setNewMessage(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Type a message… (Enter to send)"
-                    rows={2}
+                    placeholder="Type a message…"
                     style={messageInputStyle}
                   />
                   <button onClick={sendMessage} style={sendButtonStyle}>Send</button>
@@ -559,31 +594,31 @@ const backButtonStyle = {
 
 const containerStyle = {
   display: 'grid',
-  gridTemplateColumns: '320px 1fr',
-  height: 'calc(100vh - 170px)',
+  gridTemplateColumns: '300px 1fr',
+  height: 'calc(100vh - 160px)',
   backgroundColor: colors.card,
   borderRadius: '14px',
   overflow: 'hidden',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
   border: '1px solid ' + colors.border,
 }
 
 const embeddedContainerStyle = {
   display: 'grid',
-  gridTemplateColumns: '320px 1fr',
+  gridTemplateColumns: '300px 1fr',
   height: '620px',
   backgroundColor: colors.card,
   borderRadius: '14px',
   overflow: 'hidden',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
   border: '1px solid ' + colors.border,
 }
 
 const leftPanelStyle = {
-  borderRight: '1px solid #E0D5C5',
+  borderRight: '1px solid ' + colors.border,
   display: 'flex',
   flexDirection: 'column',
-  backgroundColor: '#FFFDF9',
+  backgroundColor: colors.card,
   minHeight: 0,
 }
 
@@ -591,14 +626,16 @@ const leftHeaderStyle = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '16px',
-  borderBottom: '1px solid #E0D5C5',
+  padding: '18px 16px 14px',
+  borderBottom: '1px solid ' + colors.border,
 }
 
 const chatsHeadingStyle = {
   margin: 0,
-  color: '#4B3A2F',
-  fontSize: '18px',
+  color: colors.primary,
+  fontSize: '16px',
+  fontWeight: '700',
+  letterSpacing: '0.2px',
 }
 
 const unreadBadgeStyle = {
@@ -606,19 +643,21 @@ const unreadBadgeStyle = {
   color: '#fff',
   borderRadius: '999px',
   padding: '2px 8px',
-  fontSize: '12px',
+  fontSize: '11px',
   fontWeight: 'bold',
 }
 
 const searchInputStyle = {
-  margin: '10px',
-  padding: '11px 12px',
+  margin: '10px 12px',
+  padding: '9px 12px',
   borderRadius: '8px',
-  border: '1px solid #E0D5C5',
-  backgroundColor: '#F8F4EE',
-  color: '#4B3A2F',
+  border: '1px solid ' + colors.border,
+  backgroundColor: colors.background,
+  color: colors.text,
   fontSize: '13px',
   outline: 'none',
+  width: 'calc(100% - 24px)',
+  boxSizing: 'border-box',
 }
 
 const contactListStyle = {
@@ -629,25 +668,26 @@ const contactListStyle = {
 
 const contactItemStyle = {
   display: 'flex',
-  gap: '10px',
-  padding: '12px 14px',
+  gap: '11px',
+  padding: '11px 14px',
   cursor: 'pointer',
-  borderBottom: '1px solid #F1E7DC',
+  borderBottom: '1px solid ' + colors.border,
+  transition: 'background 0.15s',
 }
 
 const newUserItemStyle = {
   display: 'flex',
-  gap: '10px',
-  padding: '12px 14px',
+  gap: '11px',
+  padding: '11px 14px',
   cursor: 'pointer',
-  borderBottom: '1px solid #F1E7DC',
-  borderLeft: '4px solid #7AA874',
+  borderBottom: '1px solid ' + colors.border,
+  borderLeft: '3px solid #7AA874',
   backgroundColor: '#F6FBF6',
 }
 
 const avatarStyle = {
-  width: '42px',
-  height: '42px',
+  width: '40px',
+  height: '40px',
   borderRadius: '50%',
   backgroundColor: colors.accent,
   color: '#fff',
@@ -655,7 +695,7 @@ const avatarStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   fontWeight: 'bold',
-  fontSize: '16px',
+  fontSize: '14px',
   flexShrink: 0,
 }
 
@@ -667,30 +707,34 @@ const contactInfoStyle = {
 const contactTopRowStyle = {
   display: 'flex',
   justifyContent: 'space-between',
-  gap: '8px',
+  alignItems: 'baseline',
+  gap: '6px',
 }
 
 const contactNameStyle = {
-  color: '#4B3A2F',
-  fontSize: '14px',
+  color: colors.primary,
+  fontSize: '13px',
+  fontWeight: '600',
 }
 
 const contactTimeStyle = {
-  color: '#9E8F83',
+  color: colors.secondaryText,
   fontSize: '11px',
   whiteSpace: 'nowrap',
+  flexShrink: 0,
 }
 
 const contactMidRowStyle = {
   display: 'flex',
   justifyContent: 'space-between',
+  alignItems: 'center',
   marginTop: '2px',
 }
 
 const contactRoleStyle = {
   color: colors.accent,
   fontSize: '11px',
-  fontWeight: 'bold',
+  fontWeight: '600',
 }
 
 const unreadDotStyle = {
@@ -700,10 +744,11 @@ const unreadDotStyle = {
   padding: '1px 6px',
   fontSize: '11px',
   fontWeight: 'bold',
+  flexShrink: 0,
 }
 
 const contactPreviewStyle = {
-  color: '#8A7B6F',
+  color: colors.secondaryText,
   fontSize: '12px',
   margin: '3px 0 0',
   overflow: 'hidden',
@@ -712,21 +757,21 @@ const contactPreviewStyle = {
 }
 
 const suggestionDividerStyle = {
-  padding: '8px 14px 4px',
-  backgroundColor: '#F8F4EE',
-  borderBottom: '1px solid #E0D5C5',
+  padding: '7px 14px 5px',
+  backgroundColor: colors.background,
+  borderBottom: '1px solid ' + colors.border,
 }
 
 const suggestionDividerTextStyle = {
-  fontSize: '11px',
+  fontSize: '10px',
   fontWeight: 'bold',
   color: '#7AA874',
   textTransform: 'uppercase',
-  letterSpacing: '0.5px',
+  letterSpacing: '0.6px',
 }
 
 const noResultsStyle = {
-  padding: '20px 16px',
+  padding: '24px 16px',
   textAlign: 'center',
 }
 
@@ -734,21 +779,21 @@ const rightPanelStyle = {
   display: 'flex',
   flexDirection: 'column',
   minHeight: 0,
-  backgroundColor: '#F8F4EE',
+  backgroundColor: colors.background,
 }
 
 const chatHeaderStyle = {
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
-  padding: '16px 18px',
-  borderBottom: '1px solid #E0D5C5',
-  backgroundColor: '#FFFDF9',
+  padding: '14px 20px',
+  borderBottom: '1px solid ' + colors.border,
+  backgroundColor: colors.card,
 }
 
 const chatHeaderAvatarStyle = {
-  width: '44px',
-  height: '44px',
+  width: '40px',
+  height: '40px',
   borderRadius: '50%',
   backgroundColor: colors.accent,
   color: '#fff',
@@ -756,30 +801,32 @@ const chatHeaderAvatarStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   fontWeight: 'bold',
-  fontSize: '16px',
+  fontSize: '14px',
+  flexShrink: 0,
 }
 
 const chatHeaderNameStyle = {
   margin: 0,
-  color: '#4B3A2F',
-  fontSize: '16px',
+  color: colors.primary,
+  fontSize: '15px',
+  fontWeight: '700',
 }
 
 const chatHeaderRoleStyle = {
-  margin: 0,
+  margin: '2px 0 0',
   color: colors.accent,
   fontSize: '12px',
-  fontWeight: 'bold',
+  fontWeight: '600',
 }
 
 const messagesAreaStyle = {
   flex: 1,
   overflowY: 'auto',
-  padding: '18px',
+  padding: '20px 22px',
   display: 'flex',
   flexDirection: 'column',
-  gap: '10px',
-  backgroundColor: '#F8F4EE',
+  gap: '8px',
+  backgroundColor: colors.background,
   minHeight: 0,
 }
 
@@ -792,30 +839,29 @@ const emptyChatStyle = {
 }
 
 const bubbleStyle = {
-  maxWidth: '65%',
+  maxWidth: '62%',
   padding: '10px 14px',
-  boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
+  boxShadow: '0 1px 3px rgba(0,0,0,0.07)',
 }
 
 const inputAreaStyle = {
   display: 'flex',
   gap: '10px',
-  padding: '14px 16px',
-  borderTop: '1px solid #E0D5C5',
-  backgroundColor: '#FFFDF9',
-  alignItems: 'flex-end',
+  padding: '12px 16px',
+  borderTop: '1px solid ' + colors.border,
+  backgroundColor: colors.card,
+  alignItems: 'center',
 }
 
 const messageInputStyle = {
   flex: 1,
-  padding: '11px 12px',
-  borderRadius: '10px',
-  border: '1px solid #E0D5C5',
-  backgroundColor: '#F8F4EE',
-  color: '#4B3A2F',
+  padding: '10px 14px',
+  borderRadius: '22px',
+  border: '1px solid ' + colors.border,
+  backgroundColor: colors.background,
+  color: colors.text,
   fontSize: '14px',
   outline: 'none',
-  resize: 'none',
   fontFamily: 'inherit',
 }
 
@@ -823,10 +869,12 @@ const sendButtonStyle = {
   border: 'none',
   backgroundColor: colors.accent,
   color: '#FFFFFF',
-  padding: '11px 18px',
-  borderRadius: '10px',
+  padding: '10px 20px',
+  borderRadius: '22px',
   cursor: 'pointer',
-  fontWeight: 'bold',
+  fontWeight: '600',
+  fontSize: '14px',
+  flexShrink: 0,
 }
 
 const placeholderStyle = {
@@ -835,7 +883,7 @@ const placeholderStyle = {
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: '#F8F4EE',
+  backgroundColor: colors.background,
   textAlign: 'center',
   padding: '40px',
 }

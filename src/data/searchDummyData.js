@@ -113,6 +113,9 @@ export const allPortfolios = [
     projectCount: 3,
     bio: 'Passionate software engineer interested in full-stack development and AI.',
     photo: null,
+    completedInternships: [
+      { id: 1, title: 'Frontend Developer Intern', company: 'Microsoft', duration: '1 month', year: '2025', skills: ['React', 'JavaScript', 'CSS'] },
+    ],
   },
   {
     id: 2,
@@ -124,6 +127,10 @@ export const allPortfolios = [
     projectCount: 2,
     bio: 'Backend developer with a love for database optimization.',
     photo: null,
+    completedInternships: [
+      { id: 2, title: 'Backend Developer Intern', company: 'Valeo', duration: '2 months', year: '2025', skills: ['Java', 'Spring Boot', 'APIs'] },
+      { id: 3, title: 'Data Analyst Intern', company: 'IBM', duration: '3 months', year: '2024', skills: ['Python', 'SQL'] },
+    ],
   },
   {
     id: 3,
@@ -135,6 +142,9 @@ export const allPortfolios = [
     projectCount: 5,
     bio: 'AI researcher focused on natural language processing.',
     photo: null,
+    completedInternships: [
+      { id: 5, title: 'AI Research Intern', company: 'Microsoft', duration: '3 months', year: '2025', skills: ['Python', 'TensorFlow', 'NLP'] },
+    ],
   },
   {
     id: 4,
@@ -146,6 +156,7 @@ export const allPortfolios = [
     projectCount: 4,
     bio: 'Embedded systems engineer passionate about IoT applications.',
     photo: null,
+    completedInternships: [],
   },
   {
     id: 5,
@@ -157,6 +168,9 @@ export const allPortfolios = [
     projectCount: 2,
     bio: 'Frontend developer with an eye for great user experiences.',
     photo: null,
+    completedInternships: [
+      { id: 4, title: 'Mobile Developer Intern', company: 'Vodafone', duration: '1 month', year: '2025', skills: ['JavaScript', 'React Native'] },
+    ],
   },
   {
     id: 6,
@@ -168,6 +182,9 @@ export const allPortfolios = [
     projectCount: 6,
     bio: 'Blockchain developer building decentralized applications.',
     photo: null,
+    completedInternships: [
+      { id: 6, title: 'DevOps Intern', company: 'Orange', duration: '2 months', year: '2024', skills: ['Docker', 'Linux', 'CI/CD'] },
+    ],
   },
 ]
 

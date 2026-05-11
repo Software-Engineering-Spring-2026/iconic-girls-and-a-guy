@@ -5,6 +5,48 @@ import { useProjects } from '../../ProjectContext'
 import colors from '../../colors'
 import StudentSidebar from '../../components/StudentSidebar'
 
+const EmptyInvitations = ({ filter, onBrowse }) => (
+  <div style={{
+    backgroundColor: colors.card,
+    borderRadius: '12px',
+    padding: '60px 40px',
+    textAlign: 'center',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  }}>
+    <div style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.5 }}>
+      {filter === 'accepted' ? '✓' : filter === 'rejected' ? '✗' : '📬'}
+    </div>
+    <h3 style={{ color: colors.primary, margin: '0 0 8px 0', fontSize: '18px' }}>
+      {filter === 'pending' ? 'No pending invitations'
+        : filter === 'accepted' ? 'No accepted invitations yet'
+        : filter === 'rejected' ? 'No rejected invitations'
+        : 'No invitations yet'}
+    </h3>
+    <p style={{ color: colors.secondaryText, margin: '0 0 20px 0', fontSize: '14px', lineHeight: '1.6' }}>
+      {filter === 'all' || filter === 'pending'
+        ? 'When another student invites you to collaborate on a project, it will appear here.'
+        : 'Invitations you\'ve responded to will appear here.'}
+    </p>
+    {(filter === 'all' || filter === 'pending') && (
+      <button
+        onClick={onBrowse}
+        style={{
+          backgroundColor: colors.primary,
+          color: 'white',
+          border: 'none',
+          padding: '10px 24px',
+          borderRadius: '8px',
+          cursor: 'pointer',
+          fontSize: '14px',
+          fontWeight: 'bold',
+        }}
+      >
+        Browse Projects
+      </button>
+    )}
+  </div>
+)
+
 function InvitationsPage() {
   const navigate = useNavigate()
   const { currentUser, getUserInvitations, acceptInvitation, rejectInvitation } = useAuth()
@@ -103,10 +145,7 @@ function InvitationsPage() {
 
         {/* Invitations List */}
         {filteredInvitations.length === 0 ? (
-          <div style={{ backgroundColor: colors.card, borderRadius: '12px', padding: '50px', textAlign: 'center', color: colors.secondaryText }}>
-            <p style={{ fontSize: '16px' }}>No invitations found</p>
-            <p style={{ fontSize: '13px' }}>When someone invites you to collaborate on a project, it will appear here</p>
-          </div>
+          <EmptyInvitations filter={filter} onBrowse={() => navigate('/student/search')} />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             {filteredInvitations.map(inv => (

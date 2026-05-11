@@ -37,6 +37,7 @@ function EmployerDashboard() {
   const companyName = currentUser?.companyName || currentUser?.firstName || 'Employer'
   const companyInitial = companyName.charAt(0).toUpperCase()
   const companyEmail = currentUser?.email || 'employer@guc.edu.eg'
+  const isDemoEmployer = ['hr@microsoft.com', 'hr@google.com'].includes(companyEmail.toLowerCase())
 
   const [selectedSection, setSelectedSection] = useState('Home')
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -95,47 +96,16 @@ function EmployerDashboard() {
   const canvasRef = useRef(null)
   const fileInputRef = useRef(null)
 
-  const [internships, setInternships] = useState([
-    {
-      id: 1,
-      title: 'Frontend Developer Intern',
-      details: 'Build and improve user interfaces using React.',
-      deadline: '2026-06-30',
-      duration: '1 month',
-      languages: 'JavaScript, React',
-      skills: 'UI/UX, React, CSS',
-      favoriteTags: 'React, UI/UX, Frontend',
-      status: 'Currently Hiring',
-      archived: false,
-      createdAt: '2026-04-30',
-    },
-    {
-      id: 2,
-      title: 'Backend Developer Intern',
-      details: 'Develop APIs and support backend services.',
-      deadline: '2026-07-15',
-      duration: '2 months',
-      languages: 'Java, Spring Boot',
-      skills: 'APIs, Databases, Backend',
-      favoriteTags: 'Java, Backend, APIs',
-      status: 'Currently Hiring',
-      archived: false,
-      createdAt: '2026-04-28',
-    },
-    {
-      id: 3,
-      title: 'Data Analyst Intern',
-      details: 'Analyze datasets and create reports.',
-      deadline: '2026-05-20',
-      duration: '1 month',
-      languages: 'Python, SQL',
-      skills: 'Data Analysis, SQL, Python',
-      favoriteTags: 'Python, Data, Research',
-      status: 'Currently Hiring',
-      archived: false,
-      createdAt: '2026-04-25',
-    },
-  ])
+  const [internships, setInternships] = useState(() => {
+    const saved = localStorage.getItem('employer_internships_' + companyEmail)
+    if (saved) return JSON.parse(saved)
+    if (!isDemoEmployer) return []
+    return [
+      { id: 1, title: 'Frontend Developer Intern', details: 'Build and improve user interfaces using React.', deadline: '2026-06-30', duration: '1 month', languages: 'JavaScript, React', skills: 'UI/UX, React, CSS', favoriteTags: 'React, UI/UX, Frontend', status: 'Currently Hiring', archived: false, createdAt: '2026-04-30' },
+      { id: 2, title: 'Backend Developer Intern', details: 'Develop APIs and support backend services.', deadline: '2026-07-15', duration: '2 months', languages: 'Java, Spring Boot', skills: 'APIs, Databases, Backend', favoriteTags: 'Java, Backend, APIs', status: 'Currently Hiring', archived: false, createdAt: '2026-04-28' },
+      { id: 3, title: 'Data Analyst Intern', details: 'Analyze datasets and create reports.', deadline: '2026-05-20', duration: '1 month', languages: 'Python, SQL', skills: 'Data Analysis, SQL, Python', favoriteTags: 'Python, Data, Research', status: 'Currently Hiring', archived: false, createdAt: '2026-04-25' },
+    ]
+  })
 
   const [selectedInternshipId, setSelectedInternshipId] = useState(1)
   const [internshipMessage, setInternshipMessage] = useState('')
@@ -144,60 +114,44 @@ function EmployerDashboard() {
   const [internshipView, setInternshipView] = useState('list')
   const [selectedApplicant, setSelectedApplicant] = useState(null)
 
-  const [applications, setApplications] = useState([
-    // Frontend Developer Intern applicants
-    { id: 1, internshipId: 1, applicantName: 'Ahmed Ali', major: 'Computer Science', portfolioTags: ['React', 'UI/UX', 'Frontend'], contributions: 18, favoriteMatch: 95, status: 'Nominated', submittedAt: 'Today, 10:30 AM' },
-    { id: 2, internshipId: 1, applicantName: 'Omar Hassan', major: 'Business Informatics', portfolioTags: ['React', 'Marketing', 'Research'], contributions: 11, favoriteMatch: 78, status: 'Nominated', submittedAt: 'Apr 28, 2026' },
-    { id: 6, internshipId: 1, applicantName: 'Karim Adel', major: 'Media Engineering and Technology', portfolioTags: ['React', 'Web3.js', 'Solidity'], contributions: 24, favoriteMatch: 89, status: 'Accepted', submittedAt: 'Apr 29, 2026' },
-    { id: 7, internshipId: 1, applicantName: 'Layla Hassan', major: 'Computer Science', portfolioTags: ['Vue.js', 'Firebase', 'UI/UX'], contributions: 14, favoriteMatch: 84, status: 'Nominated', submittedAt: 'Apr 27, 2026' },
-    { id: 8, internshipId: 1, applicantName: 'Nour Ibrahim', major: 'Computer Engineering', portfolioTags: ['C++', 'Arduino', 'IoT'], contributions: 7, favoriteMatch: 52, status: 'Rejected', submittedAt: 'Apr 25, 2026' },
-
-    // Backend Developer Intern applicants
-    { id: 3, internshipId: 2, applicantName: 'Sara Mohamed', major: 'Computer Engineering', portfolioTags: ['Java', 'Backend', 'APIs'], contributions: 22, favoriteMatch: 91, status: 'Nominated', submittedAt: 'Yesterday, 4:15 PM' },
-    { id: 4, internshipId: 2, applicantName: 'Youssef Adel', major: 'Computer Science', portfolioTags: ['Databases', 'Backend', 'Node.js'], contributions: 9, favoriteMatch: 72, status: 'Rejected', submittedAt: 'Apr 26, 2026' },
-    { id: 9, internshipId: 2, applicantName: 'Hana Mostafa', major: 'Business Informatics', portfolioTags: ['Java', 'Spring Boot', 'MySQL'], contributions: 20, favoriteMatch: 94, status: 'Accepted', submittedAt: 'Apr 30, 2026' },
-    { id: 10, internshipId: 2, applicantName: 'Mostafa Samy', major: 'Computer Science', portfolioTags: ['Node.js', 'MongoDB', 'APIs'], contributions: 15, favoriteMatch: 86, status: 'Nominated', submittedAt: 'Apr 29, 2026' },
-    { id: 11, internshipId: 2, applicantName: 'Dina Farouk', major: 'Data Science', portfolioTags: ['Python', 'Flask', 'Databases'], contributions: 6, favoriteMatch: 61, status: 'Rejected', submittedAt: 'Apr 24, 2026' },
-
-    // Data Analyst Intern applicants
-    { id: 5, internshipId: 3, applicantName: 'Mariam Samir', major: 'Data Science', portfolioTags: ['Python', 'SQL', 'Research'], contributions: 16, favoriteMatch: 88, status: 'Accepted', submittedAt: 'Apr 27, 2026' },
-    { id: 12, internshipId: 3, applicantName: 'Farida Nabil', major: 'Data Science', portfolioTags: ['Python', 'TensorFlow', 'SQL'], contributions: 21, favoriteMatch: 96, status: 'Nominated', submittedAt: 'Today, 9:20 AM' },
-    { id: 13, internshipId: 3, applicantName: 'Tarek Mahmoud', major: 'Computer Science', portfolioTags: ['Python', 'Flask', 'NLP'], contributions: 13, favoriteMatch: 82, status: 'Nominated', submittedAt: 'Apr 29, 2026' },
-    { id: 14, internshipId: 3, applicantName: 'Salma Kamal', major: 'Business Informatics', portfolioTags: ['MySQL', 'Research', 'UI/UX'], contributions: 10, favoriteMatch: 74, status: 'Rejected', submittedAt: 'Apr 26, 2026' },
-    { id: 15, internshipId: 3, applicantName: 'Ziad Tamer', major: 'Computer Engineering', portfolioTags: ['C++', 'Arduino', 'IoT'], contributions: 5, favoriteMatch: 49, status: 'Rejected', submittedAt: 'Apr 23, 2026' },
-  ])
+  const [applications, setApplications] = useState(() => {
+    const saved = localStorage.getItem('employer_applications_' + companyEmail)
+    if (saved) return JSON.parse(saved)
+    if (!isDemoEmployer) return []
+    return [
+      { id: 1, internshipId: 1, applicantName: 'Ahmed Ali', major: 'Computer Science', portfolioTags: ['React', 'UI/UX', 'Frontend'], contributions: 18, favoriteMatch: 95, status: 'Nominated', submittedAt: 'Today, 10:30 AM' },
+      { id: 2, internshipId: 1, applicantName: 'Omar Hassan', major: 'Business Informatics', portfolioTags: ['React', 'Marketing', 'Research'], contributions: 11, favoriteMatch: 78, status: 'Nominated', submittedAt: 'Apr 28, 2026' },
+      { id: 6, internshipId: 1, applicantName: 'Karim Adel', major: 'Media Engineering and Technology', portfolioTags: ['React', 'Web3.js', 'Solidity'], contributions: 24, favoriteMatch: 89, status: 'Accepted', submittedAt: 'Apr 29, 2026' },
+      { id: 7, internshipId: 1, applicantName: 'Layla Hassan', major: 'Computer Science', portfolioTags: ['Vue.js', 'Firebase', 'UI/UX'], contributions: 14, favoriteMatch: 84, status: 'Nominated', submittedAt: 'Apr 27, 2026' },
+      { id: 8, internshipId: 1, applicantName: 'Nour Ibrahim', major: 'Computer Engineering', portfolioTags: ['C++', 'Arduino', 'IoT'], contributions: 7, favoriteMatch: 52, status: 'Rejected', submittedAt: 'Apr 25, 2026' },
+      { id: 3, internshipId: 2, applicantName: 'Sara Mohamed', major: 'Computer Engineering', portfolioTags: ['Java', 'Backend', 'APIs'], contributions: 22, favoriteMatch: 91, status: 'Nominated', submittedAt: 'Yesterday, 4:15 PM' },
+      { id: 4, internshipId: 2, applicantName: 'Youssef Adel', major: 'Computer Science', portfolioTags: ['Databases', 'Backend', 'Node.js'], contributions: 9, favoriteMatch: 72, status: 'Rejected', submittedAt: 'Apr 26, 2026' },
+      { id: 9, internshipId: 2, applicantName: 'Hana Mostafa', major: 'Business Informatics', portfolioTags: ['Java', 'Spring Boot', 'MySQL'], contributions: 20, favoriteMatch: 94, status: 'Accepted', submittedAt: 'Apr 30, 2026' },
+      { id: 10, internshipId: 2, applicantName: 'Mostafa Samy', major: 'Computer Science', portfolioTags: ['Node.js', 'MongoDB', 'APIs'], contributions: 15, favoriteMatch: 86, status: 'Nominated', submittedAt: 'Apr 29, 2026' },
+      { id: 11, internshipId: 2, applicantName: 'Dina Farouk', major: 'Data Science', portfolioTags: ['Python', 'Flask', 'Databases'], contributions: 6, favoriteMatch: 61, status: 'Rejected', submittedAt: 'Apr 24, 2026' },
+      { id: 5, internshipId: 3, applicantName: 'Mariam Samir', major: 'Data Science', portfolioTags: ['Python', 'SQL', 'Research'], contributions: 16, favoriteMatch: 88, status: 'Accepted', submittedAt: 'Apr 27, 2026' },
+      { id: 12, internshipId: 3, applicantName: 'Farida Nabil', major: 'Data Science', portfolioTags: ['Python', 'TensorFlow', 'SQL'], contributions: 21, favoriteMatch: 96, status: 'Nominated', submittedAt: 'Today, 9:20 AM' },
+      { id: 13, internshipId: 3, applicantName: 'Tarek Mahmoud', major: 'Computer Science', portfolioTags: ['Python', 'Flask', 'NLP'], contributions: 13, favoriteMatch: 82, status: 'Nominated', submittedAt: 'Apr 29, 2026' },
+      { id: 14, internshipId: 3, applicantName: 'Salma Kamal', major: 'Business Informatics', portfolioTags: ['MySQL', 'Research', 'UI/UX'], contributions: 10, favoriteMatch: 74, status: 'Rejected', submittedAt: 'Apr 26, 2026' },
+      { id: 15, internshipId: 3, applicantName: 'Ziad Tamer', major: 'Computer Engineering', portfolioTags: ['C++', 'Arduino', 'IoT'], contributions: 5, favoriteMatch: 49, status: 'Rejected', submittedAt: 'Apr 23, 2026' },
+    ]
+  })
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
     const saved = localStorage.getItem('employer_notifications_enabled_' + companyEmail)
     return saved === null ? true : saved === 'true'
   })
 
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      message: 'Ahmed Ali sent you a private message about the Frontend Developer Intern role.',
-      type: 'message',
-      createdAt: 'Today, 10:30 AM',
-      read: false,
-      chat: { id: 'ahmed-ali', name: 'Ahmed Ali', email: 'ahmed@student.guc.edu.eg', role: 'Student', avatar: 'AA' },
-    },
-    {
-      id: 2,
-      message: 'Mariam Samir sent you a private message about the Data Analyst Intern role.',
-      type: 'message',
-      createdAt: 'Yesterday, 4:15 PM',
-      read: false,
-      chat: { id: 'mariam-samir', name: 'Mariam Samir', email: 'mariam@student.guc.edu.eg', role: 'Student', avatar: 'MS' },
-    },
-    {
-      id: 3,
-      message: 'Omar Hassan sent you a private message asking about application requirements.',
-      type: 'message',
-      createdAt: 'Apr 28, 2026',
-      read: true,
-      chat: { id: 'omar-hassan', name: 'Omar Hassan', email: 'omar@student.guc.edu.eg', role: 'Student', avatar: 'OH' },
-    },
-  ])
+  const [notifications, setNotifications] = useState(() => {
+    const saved = localStorage.getItem('employer_notifications_' + companyEmail)
+    if (saved) return JSON.parse(saved)
+    if (!isDemoEmployer) return []
+    return [
+      { id: 1, message: 'Ahmed Ali sent you a private message about the Frontend Developer Intern role.', type: 'message', createdAt: 'Today, 10:30 AM', read: false, chat: { id: 'ahmed-ali', name: 'Ahmed Ali', email: 'ahmed@student.guc.edu.eg', role: 'Student', avatar: 'AA' } },
+      { id: 2, message: 'Mariam Samir sent you a private message about the Data Analyst Intern role.', type: 'message', createdAt: 'Yesterday, 4:15 PM', read: false, chat: { id: 'mariam-samir', name: 'Mariam Samir', email: 'mariam@student.guc.edu.eg', role: 'Student', avatar: 'MS' } },
+      { id: 3, message: 'Omar Hassan sent you a private message asking about application requirements.', type: 'message', createdAt: 'Apr 28, 2026', read: true, chat: { id: 'omar-hassan', name: 'Omar Hassan', email: 'omar@student.guc.edu.eg', role: 'Student', avatar: 'OH' } },
+    ]
+  })
 
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [activeSearchTab, setActiveSearchTab] = useState('projects')
@@ -240,8 +194,10 @@ function EmployerDashboard() {
       role: 'Student',
       avatar: 'AA',
       messages: [
-        { from: 'them', text: 'Hello! I am interested in the Frontend Developer Intern role.', time: 'Today, 10:30 AM' },
-        { from: 'me', text: 'Hi Ahmed! Thanks for your interest. Please send your portfolio link.', time: 'Today, 10:42 AM' },
+        { from: 'them', text: 'Hello! I am interested in the Frontend Developer Intern position. I have experience with React and Node.js.', time: 'Today, 10:15 AM' },
+        { from: 'me', text: 'Hi Ahmed! Great to hear from you. Could you share your portfolio or GitHub link?', time: 'Today, 10:28 AM' },
+        { from: 'them', text: 'Sure! Here it is: github.com/ahmedali. I also have a live demo of my e-commerce project.', time: 'Today, 10:35 AM' },
+        { from: 'me', text: 'Impressive work! We will be in touch once we review your application.', time: 'Today, 10:50 AM' },
       ],
     },
     {
@@ -251,7 +207,9 @@ function EmployerDashboard() {
       role: 'Student',
       avatar: 'MS',
       messages: [
-        { from: 'them', text: 'Hello, I wanted to ask about the Data Analyst Intern role.', time: 'Yesterday, 4:15 PM' },
+        { from: 'them', text: 'Hello, I wanted to ask about the Data Analyst Intern role. Is it still open?', time: 'Yesterday, 4:10 PM' },
+        { from: 'me', text: 'Hi Mariam, yes the position is still open! Applications close at the end of this month.', time: 'Yesterday, 4:30 PM' },
+        { from: 'them', text: 'Thank you! I will submit my application today.', time: 'Yesterday, 4:35 PM' },
       ],
     },
     {
@@ -261,7 +219,21 @@ function EmployerDashboard() {
       role: 'Student',
       avatar: 'OH',
       messages: [
-        { from: 'them', text: 'Do I need a public portfolio before applying?', time: 'Apr 28, 2026' },
+        { from: 'them', text: 'Hi, do I need a public portfolio before I can apply for an internship?', time: 'Apr 28, 11:00 AM' },
+        { from: 'me', text: 'Hi Omar! A public portfolio is not required, but it definitely strengthens your application.', time: 'Apr 28, 11:20 AM' },
+        { from: 'them', text: 'Got it, I will make my portfolio public before applying. Thanks!', time: 'Apr 28, 11:25 AM' },
+      ],
+    },
+    {
+      id: 'nour-khaled',
+      name: 'Nour Khaled',
+      email: 'nour@student.guc.edu.eg',
+      role: 'Student',
+      avatar: 'NK',
+      messages: [
+        { from: 'them', text: 'Hello, I applied for the Backend Developer Intern role last week. Any update on the timeline?', time: 'Apr 26, 2:00 PM' },
+        { from: 'me', text: 'Hi Nour, we are currently reviewing all applications. You should hear back by end of next week.', time: 'Apr 26, 2:30 PM' },
+        { from: 'them', text: 'Understood, thank you for the update!', time: 'Apr 26, 2:33 PM' },
       ],
     },
   ])
@@ -351,20 +323,6 @@ function EmployerDashboard() {
   })
 
   const menuItems = ['Home', 'Company Profile', 'Search', 'My Internships', 'Applications', 'Favorites', 'Recommended', 'Statistics', 'Notifications', 'Messages']
-
-  const getPageSubtitle = () => {
-    if (selectedSection === 'Home') return `${companyName} employer workspace`
-    if (selectedSection === 'Company Profile') return 'Manage company biography, address, contact information, and Google Maps location.'
-    if (selectedSection === 'My Internships') return 'View your internships, edit details, and review applicants.'
-    if (selectedSection === 'Applications') return 'Review applications submitted to your internship postings.'
-    if (selectedSection === 'Favorites') return 'Your saved projects and student portfolios.'
-    if (selectedSection === 'Recommended') return 'Top-rated projects curated for employers.'
-    if (selectedSection === 'Statistics') return 'Track internships offered and students who interned with your company.'
-    if (selectedSection === 'Notifications') return ''
-    if (selectedSection === 'Messages') return 'View and send private messages.'
-    if (selectedSection === 'Search') return 'Discover projects, portfolios, and instructors across GUC.'
-    return ''
-  }
 
   const handleLogout = () => {
     logout?.()
@@ -1407,9 +1365,6 @@ function EmployerDashboard() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '15px', marginBottom: '24px', flexWrap: 'wrap' }}>
           <div>
             <h1 style={pageTitleStyle}>My Internships</h1>
-            <p style={pageSubtitleStyle}>
-              View your internship postings. Open one to edit details or review applicants.
-            </p>
           </div>
           <button type="button" onClick={addInternship} style={primarySmallButtonStyle}>+ Add Internship</button>
         </div>
@@ -1716,15 +1671,17 @@ function EmployerDashboard() {
     return (
       <div style={messagesLayout}>
         <div style={chatListPanel}>
-          <h2 style={sectionTitleStyle}>Chats</h2>
+          <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid ' + colors.border }}>
+            <h2 style={{ margin: 0, color: colors.primary, fontSize: '16px', fontWeight: '700' }}>Chats</h2>
+          </div>
           {messageThreads.map(thread => (
-            <button key={thread.id} onClick={() => setSelectedChatId(thread.id)} style={selectedChatId === thread.id ? activeChatItem : chatItem}>
-              <div style={{ ...avatarCircle(42), backgroundColor: colors.accent, fontSize: '13px' }}>{thread.avatar}</div>
-              <div style={{ textAlign: 'left', minWidth: 0 }}>
-                <p style={{ color: colors.primary, fontWeight: 'bold', margin: '0 0 3px', fontSize: '14px' }}>{thread.name}</p>
-                <p style={{ color: colors.secondaryText, margin: 0, fontSize: '12px' }}>{thread.role}</p>
+            <div key={thread.id} onClick={() => setSelectedChatId(thread.id)} style={selectedChatId === thread.id ? activeChatItem : chatItem}>
+              <div style={{ ...avatarCircle(40), backgroundColor: colors.accent, fontSize: '13px', flexShrink: 0 }}>{thread.avatar}</div>
+              <div style={{ textAlign: 'left', minWidth: 0, flex: 1 }}>
+                <p style={{ color: colors.primary, fontWeight: '600', margin: '0 0 3px', fontSize: '13px' }}>{thread.name}</p>
+                <p style={{ color: colors.accent, margin: 0, fontSize: '11px', fontWeight: '600' }}>{thread.role}</p>
               </div>
-            </button>
+            </div>
           ))}
         </div>
 
@@ -1749,8 +1706,8 @@ function EmployerDashboard() {
           </div>
 
           <div style={messageInputRow}>
-            <input value={messageDraft} onChange={(e) => setMessageDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') sendMessage() }} placeholder="Type a message..." style={messageInput} />
-            <button onClick={sendMessage} style={primarySmallButtonStyle}>Send</button>
+            <input value={messageDraft} onChange={(e) => setMessageDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') sendMessage() }} placeholder="Type a message…" style={messageInput} />
+            <button onClick={sendMessage} style={{ border: 'none', backgroundColor: colors.accent, color: '#fff', padding: '10px 20px', borderRadius: '22px', cursor: 'pointer', fontWeight: '600', fontSize: '14px', flexShrink: 0 }}>Send</button>
           </div>
         </div>
       </div>
@@ -1926,7 +1883,6 @@ function EmployerDashboard() {
           <div style={headerStyle}>
             <div>
               <h1 style={pageTitleStyle}>{selectedSection}</h1>
-              <p style={pageSubtitleStyle}>{getPageSubtitle()}</p>
             </div>
           </div>
         )}
@@ -2381,7 +2337,6 @@ const mainStyle = { flex: 1, padding: '24px 28px', overflowX: 'hidden', boxSizin
 const topBarStyle = { height: '18px', backgroundColor: '#4B4B4B', borderRadius: '6px', marginBottom: '22px' }
 const headerStyle = { display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'center', marginBottom: '24px' }
 const pageTitleStyle = { fontSize: '32px', color: '#4B3A2F', margin: 0 }
-const pageSubtitleStyle = { color: '#8A7B6F', fontSize: '15px', marginTop: '6px' }
 const statsGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '18px', marginBottom: '24px' }
 const statCardStyle = { backgroundColor: '#FFFFFF', borderRadius: '14px', padding: '22px', borderLeft: '4px solid #C17F3E', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }
 const statNumberStyle = { margin: 0, fontSize: '34px', color: '#4B3A2F' }
@@ -2503,17 +2458,17 @@ const disabledBanner = { backgroundColor: '#FFF3E0', border: '1px solid #FFE0B2'
 const pillTab = (active) => ({ padding: '7px 16px', borderRadius: '20px', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: active ? 'bold' : 'normal', backgroundColor: active ? colors.primary : colors.card, color: active ? 'white' : colors.secondaryText })
 const notificationRow = (notif, enabled) => ({ backgroundColor: !enabled ? colors.card : notif.read ? colors.card : '#FDFAF5', borderRadius: '10px', padding: '16px 20px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', borderLeft: !enabled ? '3px solid ' + colors.border : notif.read ? '3px solid transparent' : '3px solid ' + colors.accent, cursor: enabled ? 'pointer' : 'default', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '15px', opacity: enabled ? 1 : 0.5, transition: 'background-color 0.15s' })
 const unreadDot = { width: '8px', height: '8px', borderRadius: '50%', backgroundColor: colors.accent }
-const messagesLayout = { display: 'grid', gridTemplateColumns: '310px 1fr', gap: '18px', minHeight: '620px' }
-const chatListPanel = { backgroundColor: colors.card, borderRadius: '14px', padding: '18px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }
-const chatItem = { width: '100%', display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', borderRadius: '10px', border: 'none', backgroundColor: 'transparent', cursor: 'pointer', marginBottom: '8px', fontFamily: 'inherit' }
-const activeChatItem = { ...chatItem, backgroundColor: colors.background, borderLeft: '4px solid ' + colors.accent }
-const chatPanel = { backgroundColor: colors.card, borderRadius: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-const chatHeader = { padding: '18px 22px', borderBottom: '1px solid ' + colors.border, display: 'flex', alignItems: 'center', gap: '12px' }
-const messagesArea = { flex: 1, padding: '22px', display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: colors.background }
-const myBubble = { maxWidth: '62%', backgroundColor: colors.accent, color: 'white', borderRadius: '14px 14px 4px 14px', padding: '11px 14px' }
-const theirBubble = { maxWidth: '62%', backgroundColor: colors.card, color: colors.text, borderRadius: '14px 14px 14px 4px', padding: '11px 14px', border: '1px solid ' + colors.border }
-const messageInputRow = { padding: '16px', borderTop: '1px solid ' + colors.border, display: 'flex', gap: '10px' }
-const messageInput = { flex: 1, padding: '12px 14px', borderRadius: '8px', border: '1px solid ' + colors.border, outline: 'none', fontSize: '14px' }
+const messagesLayout = { display: 'grid', gridTemplateColumns: '280px 1fr', gap: '0', minHeight: '620px', border: '1px solid ' + colors.border, borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }
+const chatListPanel = { backgroundColor: colors.card, borderRight: '1px solid ' + colors.border, display: 'flex', flexDirection: 'column', padding: '0' }
+const chatItem = { display: 'flex', alignItems: 'center', gap: '11px', padding: '11px 14px', cursor: 'pointer', borderBottom: '1px solid ' + colors.border, backgroundColor: 'transparent', transition: 'background 0.15s' }
+const activeChatItem = { ...chatItem, backgroundColor: colors.background, borderLeft: '3px solid ' + colors.accent }
+const chatPanel = { backgroundColor: colors.card, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+const chatHeader = { padding: '14px 20px', borderBottom: '1px solid ' + colors.border, display: 'flex', alignItems: 'center', gap: '12px', backgroundColor: colors.card }
+const messagesArea = { flex: 1, padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: '8px', backgroundColor: colors.background, overflowY: 'auto' }
+const myBubble = { maxWidth: '62%', backgroundColor: colors.accent, color: 'white', borderRadius: '16px 16px 4px 16px', padding: '10px 14px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }
+const theirBubble = { maxWidth: '62%', backgroundColor: colors.card, color: colors.text, borderRadius: '16px 16px 16px 4px', padding: '10px 14px', border: '1px solid ' + colors.border, boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }
+const messageInputRow = { padding: '12px 16px', borderTop: '1px solid ' + colors.border, display: 'flex', gap: '10px', alignItems: 'center', backgroundColor: colors.card }
+const messageInput = { flex: 1, padding: '10px 14px', borderRadius: '22px', border: '1px solid ' + colors.border, outline: 'none', fontSize: '14px', backgroundColor: colors.background, color: colors.text, fontFamily: 'inherit' }
 
 
 

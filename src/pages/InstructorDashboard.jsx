@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import colors from '../colors'
 import MessagesPage from './MessagesPage'
+import InstructorSidebar from '../components/InstructorSidebar'
 import { allProjects, allPortfolios, allInstructors, allCourses, allMajors } from '../data/searchDummyData'
 
 const renderStars = (rating) => '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating))
@@ -1395,7 +1396,7 @@ function InstructorDashboard() {
     const linkedCoursesList = courses.filter(course => course.linked)
 
     return (
-      <div style={{ maxWidth: '900px' }}>
+      <div style={{ width: '100%' }}>
         {profileWarning && (
           <div style={warningBox}>
             {profileWarning}
@@ -3012,7 +3013,7 @@ function InstructorDashboard() {
             ← Back to Results
           </button>
 
-          <div style={{ maxWidth: '900px' }}>
+          <div style={{ width: '100%' }}>
             <div style={{ ...searchCard, padding: 0, overflow: 'hidden', marginBottom: '16px' }}>
               <div style={{ height: '130px', background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)' }} />
 
@@ -3221,7 +3222,7 @@ function InstructorDashboard() {
             ← Back to Results
           </button>
 
-          <div style={{ maxWidth: '900px' }}>
+          <div style={{ width: '100%' }}>
             <div style={{ ...searchCard, padding: 0, overflow: 'hidden', marginBottom: '16px' }}>
               <div style={{ height: '130px', background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)' }} />
 
@@ -3852,7 +3853,7 @@ function InstructorDashboard() {
         return renderRecommendedSection()
 
       case 'messages':
-        return <MessagesPage embedded setNotifications={setNotifications} startChatWith={messageStartChatWith} />
+        return <MessagesPage embedded startChatWith={messageStartChatWith} />
 
       case 'notifications':
         return renderNotificationsSection()
@@ -3872,131 +3873,25 @@ function InstructorDashboard() {
     <>
 
     <>
-      <style>
-        {`
-          .instructor-sidebar-nav::-webkit-scrollbar {
-            display: none;
-          }
-        `}
-      </style>
 
       <div style={{ minHeight: '100vh', backgroundColor: colors.background }}>
         <div style={{ display: 'flex', minHeight: '100vh' }}>
-        {sidebarOpen && (
-        <aside style={sidebarStyle}>
-          <div style={sidebarLogoBlock}>
-            <h1 style={sidebarLogo}>GUCHub</h1>
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              style={sidebarCloseButtonStyle}
-              onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              ✕
-            </button>
-          </div>
+        <InstructorSidebar
+          isOpen={sidebarOpen}
+          setIsOpen={setSidebarOpen}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          profileImage={profileImage}
+          onEditPhoto={() => setShowPhotoModal(true)}
+          instructorName={instructorName}
+          instructorInitials={instructorInitials}
+          unreadNotifications={unreadNotifications}
+          pendingInvitations={pendingInvitations}
+          notificationsEnabled={notificationsEnabled}
+          onLogout={handleLogout}
+        />
 
-          <div style={sidebarProfileBlock}>
-            <div style={{ position: 'relative' }}>
-              <div style={profileAvatarWrapper}>
-                {profileImage ? (
-                  <img
-                    src={profileImage}
-                    alt="Instructor"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                    }}
-                  />
-                ) : (
-                  <div style={profileAvatarFallback}>
-                    {instructorInitials}
-                  </div>
-                )}
-              </div>
-
-              <button
-                onClick={() => setShowPhotoModal(true)}
-                style={photoEditButton}
-              >
-                ✎
-              </button>
-            </div>
-
-            <div style={{ minWidth: 0 }}>
-              <h3 style={sidebarUserName}>
-                {instructorName}
-              </h3>
-
-              <p style={sidebarUserRole}>
-                Instructor
-              </p>
-            </div>
-          </div>
-
-          <nav className="instructor-sidebar-nav" style={sidebarNavStyle}>
-            {menuItems.map(item => {
-              const isActive = activeTab === item.key
-
-              return (
-                <button
-                  key={item.key}
-                  onClick={() => setActiveTab(item.key)}
-                  style={isActive ? activeSidebarItem : sidebarItem}
-                  onMouseEnter={e => {
-                    if (!isActive) {
-                      e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)'
-                      e.currentTarget.style.color = colors.white
-                    }
-                  }}
-                  onMouseLeave={e => {
-                    if (!isActive) {
-                      e.currentTarget.style.backgroundColor = 'transparent'
-                      e.currentTarget.style.color = 'rgba(255,255,255,0.78)'
-                    }
-                  }}
-                  onFocus={e => {
-                    e.currentTarget.style.outline = 'none'
-                    e.currentTarget.style.boxShadow = 'none'
-                  }}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                    <span>{item.label}</span>
-                    {item.key === 'notifications' && notificationsEnabled && unreadNotifications > 0 && (
-                      <span style={sidebarBadge}>{unreadNotifications}</span>
-                    )}
-
-                    {item.key === 'invitations' && pendingInvitations > 0 && (
-                      <span style={sidebarBadge}>{pendingInvitations}</span>
-                    )}
-                  </span>
-                </button>
-              )
-            })}
-          </nav>
-
-          <div style={sidebarFooter}>
-            <button
-              onClick={handleLogout}
-              style={logoutButton}
-              onMouseEnter={e => {
-                e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)'
-                e.currentTarget.style.color = colors.white
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.backgroundColor = 'transparent'
-                e.currentTarget.style.color = 'rgba(255,255,255,0.78)'
-              }}
-            >
-              Logout
-            </button>
-          </div>
-        </aside>
-        )}
-
-        <main style={{ ...(activeTab === 'home' ? homeMainStyle : mainStyle), marginLeft: sidebarOpen ? '260px' : '0px', transition: 'margin-left 0.3s ease' }}>
+        <main style={{ ...(activeTab === 'home' ? homeMainStyle : mainStyle), marginLeft: sidebarOpen ? '240px' : '0px', transition: 'margin-left 0.3s ease' }}>
           {!sidebarOpen && (
             <div style={collapsedTopBarStyle}>
               <button type="button" onClick={() => setSidebarOpen(true)} style={collapsedMenuButtonStyle}>☰</button>

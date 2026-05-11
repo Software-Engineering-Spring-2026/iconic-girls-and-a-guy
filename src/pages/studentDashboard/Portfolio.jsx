@@ -5,6 +5,10 @@ import { useProjects } from '../../ProjectContext'
 import colors from '../../colors'
 import StudentSidebar from '../../components/StudentSidebar'
 
+const dummyCompletedInternships = [
+  { id: 1, title: 'Frontend Developer Intern', company: 'Microsoft', duration: '1 month', year: '2025', skills: ['React', 'JavaScript', 'CSS'] },
+]
+
 function StudentPortfolioPage() {
   const navigate = useNavigate()
   const { currentUser, updateProfile } = useAuth()
@@ -190,7 +194,7 @@ function StudentPortfolioPage() {
     <div style={{ display: 'flex', backgroundColor: colors.background, minHeight: '100vh' }}>
       <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
-      <div style={{ marginLeft: sidebarOpen ? '240px' : '0px', flex: 1, transition: 'margin-left 0.3s', maxWidth: '900px' }}>
+      <div style={{ marginLeft: sidebarOpen ? '240px' : '0px', flex: 1, transition: 'margin-left 0.3s' }}>
         {!sidebarOpen && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px', backgroundColor: colors.primary, padding: '12px 20px' }}>
             <button
@@ -686,6 +690,56 @@ function StudentPortfolioPage() {
               </div>
             )}
           </div>
+
+          {/* Completed Internships */}
+          <div style={sectionStyle}>
+            <h3 style={{ color: colors.primary, margin: '0 0 20px 0', fontSize: '16px', fontWeight: 'bold' }}>
+              Completed Internships
+              <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
+                ({dummyCompletedInternships.length})
+              </span>
+            </h3>
+
+            {dummyCompletedInternships.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '30px 0', borderTop: '1px solid ' + colors.border }}>
+                <p style={{ color: colors.secondaryText, fontSize: '14px', margin: '0 0 12px 0' }}>No completed internships yet</p>
+                <button
+                  onClick={() => navigate('/student/internships')}
+                  style={{ backgroundColor: colors.primary, color: 'white', border: 'none', padding: '9px 20px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}
+                >
+                  Browse Internships
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                {dummyCompletedInternships.map((internship) => (
+                  <div key={internship.id} style={{ padding: '18px 0', borderTop: '1px solid ' + colors.border }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                      <div>
+                        <h4 style={{ color: colors.primary, margin: '0 0 3px 0', fontSize: '15px', fontWeight: 'bold' }}>
+                          {internship.title}
+                        </h4>
+                        <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '13px' }}>
+                          {internship.company} · {internship.duration} · {internship.year}
+                        </p>
+                      </div>
+                      <span style={{ backgroundColor: '#E8F5E9', color: '#2C7A4B', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold', flexShrink: 0 }}>
+                        Completed
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {internship.skills.map((skill, i) => (
+                        <span key={i} style={{ backgroundColor: colors.background, color: colors.secondaryText, padding: '2px 10px', borderRadius: '12px', fontSize: '12px', border: '1px solid ' + colors.border }}>
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
         </div>
       </div>
 
