@@ -118,26 +118,26 @@ const defaultUsers = [
 
 const defaultNotifications = [
   {
-  id: 1,
-  userId: 1,
-  type: 'flag',
-  message: 'Your project "Hospital Management System" has been flagged by an administrator.',
-  projectId: 2,
-  projectTitle: 'Hospital Management System',
-  flagReason: 'This project contains plagiarized content from another student submission.',
-  read: false,
-  createdAt: '2024-02-25',
-},
-{
-  id: 14,
-  userId: 1,
-  type: 'flag',
-  message: 'Your appeal for "Hospital Management System" has been received and is under review.',
-  projectId: 2,
-  projectTitle: 'Hospital Management System',
-  read: false,
-  createdAt: '2024-02-26',
-},
+    id: 1,
+    userId: 1,
+    type: 'flag',
+    message: 'Your project "Hospital Management System" has been flagged by an administrator.',
+    projectId: 2,
+    projectTitle: 'Hospital Management System',
+    flagReason: 'This project contains plagiarized content from another student submission.',
+    read: false,
+    createdAt: '2024-02-25',
+  },
+  {
+    id: 14,
+    userId: 1,
+    type: 'flag',
+    message: 'Your appeal for "Hospital Management System" has been received and is under review.',
+    projectId: 2,
+    projectTitle: 'Hospital Management System',
+    read: false,
+    createdAt: '2024-02-26',
+  },
   {
     id: 2,
     userId: 1,
@@ -270,24 +270,22 @@ const defaultNotifications = [
     read: false,
     createdAt: '2026-05-10',
   },
-
   {
-  id: 17,
-  userId: 3,
-  type: 'message',
-  message: 'You have 2 unread messages from Ahmed Ali.',
-  read: false,
-  createdAt: '2026-05-10',
-},
-{
-  id: 18,
-  userId: 3,
-  type: 'message',
-  message: 'You have 1 unread message from Omar Hassan.',
-  read: false,
-  createdAt: '2026-05-10',
-},
-
+    id: 17,
+    userId: 3,
+    type: 'message',
+    message: 'You have 2 unread messages from Ahmed Ali.',
+    read: false,
+    createdAt: '2026-05-10',
+  },
+  {
+    id: 18,
+    userId: 3,
+    type: 'message',
+    message: 'You have 1 unread message from Omar Hassan.',
+    read: false,
+    createdAt: '2026-05-10',
+  },
 ]
 
 const defaultInvitations = [
@@ -313,24 +311,51 @@ const defaultInvitations = [
   },
 ]
 
+function safeJsonParse(key, fallback) {
+  try {
+    const stored = localStorage.getItem(key)
+    return stored ? JSON.parse(stored) : fallback
+  } catch {
+    return fallback
+  }
+}
+
 function getStoredUsers() {
-  const stored = localStorage.getItem('guchub_users')
-  return stored ? JSON.parse(stored) : defaultUsers
+  return safeJsonParse('guchub_users', defaultUsers)
+}
+
+function getUserStatuses() {
+  return safeJsonParse('admin_user_statuses', {})
+}
+
+function isUserDeactivated(user) {
+  if (!user) return false
+
+  const statuses = getUserStatuses()
+  const emailStatus = user.email ? statuses[user.email] : null
+  const usernameStatus = user.username ? statuses[user.username] : null
+  const idStatus = user.id ? statuses[user.id] : null
+
+  return emailStatus === 'Deactivated' || usernameStatus === 'Deactivated' || idStatus === 'Deactivated'
 }
 
 function getStoredCurrentUser() {
-  const stored = localStorage.getItem('guchub_current_user')
-  return stored ? JSON.parse(stored) : null
+  const user = safeJsonParse('guchub_current_user', null)
+
+  if (isUserDeactivated(user)) {
+    localStorage.removeItem('guchub_current_user')
+    return null
+  }
+
+  return user
 }
 
 function getStoredNotifications() {
-  const stored = localStorage.getItem('guchub_notifications')
-  return stored ? JSON.parse(stored) : defaultNotifications
+  return safeJsonParse('guchub_notifications', defaultNotifications)
 }
 
 function getStoredInvitations() {
-  const stored = localStorage.getItem('guchub_invitations')
-  return stored ? JSON.parse(stored) : defaultInvitations
+  return safeJsonParse('guchub_invitations', defaultInvitations)
 }
 
 export function AuthProvider({ children }) {
@@ -340,34 +365,55 @@ export function AuthProvider({ children }) {
   const [invitations, setInvitations] = useState(getStoredInvitations)
 
   const login = (identifier, password) => {
-    const user = users.find(u =>
-      (u.email === identifier || u.username === identifier) &&
-      u.password === password
-    )
+    const cleanedIdentifier = identifier.trim().toLowerCase()
 
-    if (user) {
-      setCurrentUser(user)
-      localStorage.setItem('guchub_current_user', JSON.stringify(user))
-      return user
+    const latestUsers = getStoredUsers()
+    setUsers(latestUsers)
+
+    const user = latestUsers.find(u => {
+      const emailMatch = u.email?.toLowerCase() === cleanedIdentifier
+      const usernameMatch = u.username?.toLowerCase() === cleanedIdentifier
+      return (emailMatch || usernameMatch) && u.password === password
+    })
+
+    if (!user) {
+      return null
     }
 
-    return null
+    if (isUserDeactivated(user)) {
+      setCurrentUser(null)
+      localStorage.removeItem('guchub_current_user')
+      return {
+        blocked: true,
+        message: 'This account has been deactivated by the administrator.',
+      }
+    }
+
+    setCurrentUser(user)
+    localStorage.setItem('guchub_current_user', JSON.stringify(user))
+    return user
   }
 
   const register = (newUser) => {
-    const exists = users.find(u => u.email === newUser.email)
+    const latestUsers = getStoredUsers()
+    const exists = latestUsers.find(u => u.email?.toLowerCase() === newUser.email?.toLowerCase())
 
     if (exists) return false
-    const updated = [...users, {
-      ...newUser,
-      id: users.length + 1,
-      otp: '123456',
-      major: '',
-      skills: [],
-      linkedIn: '',
-      bio: '',
-      profilePicture: null,
-    }]
+
+    const updated = [
+      ...latestUsers,
+      {
+        ...newUser,
+        id: Date.now(),
+        otp: '123456',
+        major: '',
+        skills: [],
+        linkedIn: '',
+        bio: '',
+        profilePicture: null,
+      },
+    ]
+
     setUsers(updated)
     localStorage.setItem('guchub_users', JSON.stringify(updated))
     return true
@@ -376,6 +422,7 @@ export function AuthProvider({ children }) {
   const createAdminAccount = ({ username, password }) => {
     const originalAdmin =
       currentUser?.isOriginalAdmin === true ||
+      currentUser?.id === 3 ||
       currentUser?.email === 'admin@guc.edu.eg'
 
     if (!originalAdmin) {
@@ -385,7 +432,14 @@ export function AuthProvider({ children }) {
       }
     }
 
-    const usernameExists = users.find(user => user.username === username)
+    const cleanedUsername = username.trim()
+    const newAdminEmail = `${cleanedUsername}@admin.guchub`
+    const latestUsers = getStoredUsers()
+
+    const usernameExists = latestUsers.find(user =>
+      user.username?.toLowerCase() === cleanedUsername.toLowerCase() ||
+      user.email?.toLowerCase() === newAdminEmail.toLowerCase()
+    )
 
     if (usernameExists) {
       return {
@@ -396,17 +450,17 @@ export function AuthProvider({ children }) {
 
     const newAdmin = {
       id: Date.now(),
-      username,
-      email: `${username}@admin.guchub`,
+      username: cleanedUsername,
+      email: newAdminEmail,
       password,
       role: 'admin',
       firstName: 'Admin',
-      lastName: username,
+      lastName: cleanedUsername,
       isOriginalAdmin: false,
       otp: '123456',
     }
 
-    const updatedUsers = [...users, newAdmin]
+    const updatedUsers = [...latestUsers, newAdmin]
 
     setUsers(updatedUsers)
     localStorage.setItem('guchub_users', JSON.stringify(updatedUsers))
@@ -414,6 +468,7 @@ export function AuthProvider({ children }) {
     return {
       success: true,
       message: 'Admin account created successfully',
+      user: newAdmin,
     }
   }
 
@@ -435,6 +490,8 @@ export function AuthProvider({ children }) {
   }
 
   const updateProfile = (updatedData) => {
+    if (!currentUser) return
+
     const updated = users.map(u =>
       u.id === currentUser.id ? { ...u, ...updatedData } : u
     )
@@ -460,7 +517,12 @@ export function AuthProvider({ children }) {
   }
 
   const addNotification = (notification) => {
-    const newNotif = { ...notification, id: Date.now(), read: false, createdAt: new Date().toISOString().split('T')[0] }
+    const newNotif = {
+      ...notification,
+      id: Date.now(),
+      read: false,
+      createdAt: new Date().toISOString().split('T')[0],
+    }
     const updated = [newNotif, ...notifications]
     setNotifications(updated)
     localStorage.setItem('guchub_notifications', JSON.stringify(updated))
@@ -496,6 +558,7 @@ export function AuthProvider({ children }) {
       currentUser,
       login,
       register,
+      createAdminAccount,
       resetPassword,
       findUser,
       logout,
