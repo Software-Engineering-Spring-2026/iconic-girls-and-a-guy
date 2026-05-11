@@ -524,8 +524,12 @@ function StudentPortfolioPage() {
                     }}
                   >
                     <div
-                      onClick={() => navigate('/student/project/' + project.id)}
-                      style={{ cursor: 'pointer', flex: 1 }}
+                     onClick={() =>
+                       navigate('/student/project/' + project.id, {
+                          state: { from: 'portfolio' },
+                       })
+                     }   
+                     style={{ cursor: 'pointer', flex: 1 }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
                         <h4 style={{ color: colors.primary, margin: 0, fontSize: '15px', fontWeight: 'bold' }}>

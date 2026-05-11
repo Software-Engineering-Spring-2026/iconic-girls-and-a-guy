@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../../AuthContext'
 import { useProjects } from '../../ProjectContext'
 import colors from '../../colors'
@@ -7,6 +7,7 @@ import StudentSidebar from '../../components/StudentSidebar'
 
 function ProjectDetailsPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { id } = useParams()
   const { currentUser, users } = useAuth()
   const { getProjectById, addTask, updateTask, deleteTask, addCollaborator, removeCollaborator, updateProject } = useProjects()
@@ -19,6 +20,7 @@ function ProjectDetailsPage() {
   const [searchResults, setSearchResults] = useState([])
   const [searchPerformed, setSearchPerformed] = useState(false)
   const [expandedTaskComments, setExpandedTaskComments] = useState({})
+  const cameFromPortfolio = location.state?.from === 'portfolio'
 
   const project = getProjectById(id)
 
@@ -186,20 +188,22 @@ function ProjectDetailsPage() {
         )}
 
         <button
-          onClick={() => navigate('/student/projects')}
-          style={backButtonStyle}
-          onMouseEnter={e => {
-            e.currentTarget.style.backgroundColor = colors.primary
-            e.currentTarget.style.color = 'white'
-            e.currentTarget.style.borderColor = colors.primary
+          onClick={() =>
+           navigate(cameFromPortfolio ? '/student/portfolio' : '/student/projects')
+         }
+        style={backButtonStyle}
+        onMouseEnter={e => {
+           e.currentTarget.style.backgroundColor = colors.primary
+           e.currentTarget.style.color = 'white'
+           e.currentTarget.style.borderColor = colors.primary
           }}
-          onMouseLeave={e => {
+         onMouseLeave={e => {
             e.currentTarget.style.backgroundColor = colors.card
             e.currentTarget.style.color = colors.primary
             e.currentTarget.style.borderColor = colors.border
           }}
         >
-          ← Back to My Projects
+         {cameFromPortfolio ? '← Back to My Portfolio' : '← Back to My Projects'}
         </button>
 
         {/* Project Header */}
