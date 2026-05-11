@@ -348,17 +348,9 @@ function MessagesPage({ setNotifications, embedded = false, startChatWith = null
         )}
 
         {!embedded && (
-          <div style={backRowStyle}>
-            <button onClick={() => navigate(returnTo)} style={backButtonStyle}>
-              ← {returnLabel}
-            </button>
-          </div>
-        )}
-
-        {!embedded && (
           <div style={pageHeaderStyle}>
             <h1 style={pageTitleStyle}>Messages</h1>
-            <p style={pageSubtitleStyle}>Chat with students, instructors, and other platform users</p>
+
           </div>
         )}
 

@@ -95,9 +95,7 @@ function StatisticsPage() {
 
         <div style={{ marginBottom: '30px' }}>
           <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>My Statistics</h1>
-          <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-            A full overview of your projects, tasks, languages and collaborations
-          </p>
+
         </div>
 
         {/* ── GENERAL OVERVIEW ── */}

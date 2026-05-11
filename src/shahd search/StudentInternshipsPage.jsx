@@ -454,9 +454,7 @@ function StudentInternshipsPage() {
           Internships
         </h1>
 
-        <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
-          Browse and apply for internships from top companies
-        </p>
+
       </div>
 
       <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>

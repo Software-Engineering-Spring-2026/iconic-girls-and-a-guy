@@ -269,9 +269,7 @@ function StudentRecommendedPage() {
           Recommended Projects
         </h1>
 
-        <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
-          Top-rated projects curated for you based on platform activity
-        </p>
+
       </div>
 
       {/* Recommendation reason banner */}

@@ -70,9 +70,7 @@ function InvitationsPage() {
                 </span>
               )}
             </h1>
-            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-              Accept or reject project collaboration invitations
-            </p>
+
           </div>
         </div>
 

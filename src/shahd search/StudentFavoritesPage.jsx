@@ -295,9 +295,7 @@ function StudentFavoritesPage() {
           Favorites
         </h1>
 
-        <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
-          Your saved projects and portfolios
-        </p>
+
       </div>
 
       {/* Stats */}

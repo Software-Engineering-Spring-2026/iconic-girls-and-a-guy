@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import colors from '../colors'
@@ -86,6 +86,12 @@ function InstructorDashboard() {
   const [profileImage, setProfileImage] = useState(() => {
     return localStorage.getItem('instructor_profile_image') || ''
   })
+
+  const [showPhotoModal, setShowPhotoModal] = useState(false)
+  const [viewingPhoto, setViewingPhoto] = useState(false)
+  const [showCamera, setShowCamera] = useState(false)
+  const [cameraStream, setCameraStream] = useState(null)
+  const cameraVideoRef = useRef(null)
 
   const [isEditing, setIsEditing] = useState(false)
   const [profileWarning, setProfileWarning] = useState('')
@@ -354,9 +360,13 @@ function InstructorDashboard() {
     )
 
   const filteredInstructors = allInstructors.filter(inst => {
+    const query = instructorQuery.trim().toLowerCase()
+
     const matchesSearch =
-      instructorQuery === '' ||
-      inst.name.toLowerCase().includes(instructorQuery.toLowerCase())
+      query === '' ||
+      inst.name.toLowerCase().includes(query) ||
+      inst.email.toLowerCase().includes(query) ||
+      inst.courses.some(course => course.toLowerCase().includes(query))
 
     const matchesCourse =
       selectedCourseFilter === '' ||
@@ -440,33 +450,38 @@ function InstructorDashboard() {
     setIsEditing(true)
   }
 
+  const saveProfileImage = (imageData) => {
+    localStorage.setItem('instructor_profile_image', imageData)
+    setProfileImage(imageData)
+    setShowSidebarPhotoMenu(false)
+    setShowProfilePhotoMenu(false)
+    setShowPhotoModal(false)
+  }
+
   const handleImageUpload = (e) => {
     const file = e.target.files[0]
     if (!file) return
 
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file')
+      e.target.value = ''
+      return
+    }
+
     const reader = new FileReader()
 
     reader.onloadend = () => {
-      localStorage.setItem('instructor_profile_image', reader.result)
-      setProfileImage(reader.result)
-      setShowSidebarPhotoMenu(false)
-      setShowProfilePhotoMenu(false)
+      saveProfileImage(reader.result)
+      e.target.value = ''
     }
 
     reader.readAsDataURL(file)
   }
 
   const viewPhoto = () => {
-    if (!profileImage) {
-      alert('No photo uploaded')
-      setShowSidebarPhotoMenu(false)
-      setShowProfilePhotoMenu(false)
-      return
-    }
-
-    window.open(profileImage, '_blank')
-    setShowSidebarPhotoMenu(false)
-    setShowProfilePhotoMenu(false)
+    if (!profileImage) return
+    setShowPhotoModal(false)
+    setViewingPhoto(true)
   }
 
   const deletePhoto = () => {
@@ -474,6 +489,49 @@ function InstructorDashboard() {
     setProfileImage('')
     setShowSidebarPhotoMenu(false)
     setShowProfilePhotoMenu(false)
+    setShowPhotoModal(false)
+    setViewingPhoto(false)
+  }
+
+  const openCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      setCameraStream(stream)
+      setShowPhotoModal(false)
+      setShowCamera(true)
+
+      setTimeout(() => {
+        if (cameraVideoRef.current) cameraVideoRef.current.srcObject = stream
+      }, 100)
+    } catch (error) {
+      alert('Camera access was denied or is not available.')
+    }
+  }
+
+  const closeCamera = () => {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop())
+    }
+
+    if (cameraVideoRef.current) cameraVideoRef.current.srcObject = null
+    setCameraStream(null)
+    setShowCamera(false)
+  }
+
+  const capturePhoto = () => {
+    const video = cameraVideoRef.current
+    if (!video) return
+
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+
+    const context = canvas.getContext('2d')
+    context.drawImage(video, 0, 0, canvas.width, canvas.height)
+
+    const imageData = canvas.toDataURL('image/png')
+    saveProfileImage(imageData)
+    closeCamera()
   }
 
   const toggleReadStatus = (id) => {
@@ -565,6 +623,23 @@ function InstructorDashboard() {
       ...savedMessages,
       [chatId]: updatedMessages,
     }))
+  }
+
+  const startPrivateMessage = (user) => {
+    if (!user) return
+
+    const chatUser = {
+      id: user.id || user.email || Date.now(),
+      name: user.studentName || user.name || 'Platform User',
+      email: user.email || '',
+      role: user.role || (user.studentName ? 'Student' : 'Course Instructor'),
+      avatar: user.avatar || getInitials(user.studentName || user.name || 'Platform User'),
+      firstMessage: user.firstMessage || '',
+    }
+
+    ensurePrivateMessageExists(chatUser)
+    setMessageStartChatWith(chatUser)
+    setActiveTab('messages')
   }
 
   const handleNotificationClick = (notif) => {
@@ -1309,54 +1384,12 @@ function InstructorDashboard() {
                 )}
 
                 <button
-                  onClick={() => setShowProfilePhotoMenu(true)}
+                  onClick={() => setShowPhotoModal(true)}
                   style={profilePhotoEditButton}
                   title="Edit profile photo"
                 >
                   ✎
                 </button>
-
-                {showProfilePhotoMenu && (
-                  <>
-                    <div
-                      onClick={() => setShowProfilePhotoMenu(false)}
-                      style={photoMenuOverlay}
-                    />
-
-                    <div style={profilePhotoMenuStyle}>
-                      <p style={photoMenuTitle}>Profile Photo</p>
-
-                      <label style={photoOptionStyle}>
-                        Upload Photo
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleImageUpload}
-                          hidden
-                        />
-                      </label>
-
-                      <label style={photoOptionStyle}>
-                        Take Photo
-                        <input
-                          type="file"
-                          accept="image/*"
-                          capture="user"
-                          onChange={handleImageUpload}
-                          hidden
-                        />
-                      </label>
-
-                      <button onClick={viewPhoto} style={photoOptionButtonStyle}>
-                        View Photo
-                      </button>
-
-                      <button onClick={deletePhoto} style={photoDeleteButtonStyle}>
-                        Remove Photo
-                      </button>
-                    </div>
-                  </>
-                )}
               </div>
 
               {!isEditing ? (
@@ -2954,6 +2987,34 @@ function InstructorDashboard() {
                 <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>
                   {selectedPortfolio.email} • German University in Cairo
                 </p>
+
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '14px', alignItems: 'center' }}>
+                  {selectedPortfolio.linkedIn && (
+                    <a
+                      href={selectedPortfolio.linkedIn}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ ...searchPrimaryButton, backgroundColor: '#0077B5' }}
+                    >
+                      LinkedIn Profile →
+                    </a>
+                  )}
+
+                  <button
+                    onClick={() => startPrivateMessage({
+                      id: selectedPortfolio.id,
+                      name: selectedPortfolio.studentName,
+                      studentName: selectedPortfolio.studentName,
+                      email: selectedPortfolio.email,
+                      role: 'Student',
+                      avatar: getInitials(selectedPortfolio.studentName),
+                      firstMessage: 'Hello, I would like to discuss your portfolio.',
+                    })}
+                    style={searchAccentButton}
+                  >
+                    Send Message
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -3006,20 +3067,55 @@ function InstructorDashboard() {
                   {portfolioProjects.map((project) => (
                     <div
                       key={project.id}
-                      onClick={() => setSelectedSearchProject(project)}
-                      style={{ padding: '18px 0', borderTop: '1px solid ' + colors.border, cursor: 'pointer' }}
+                      style={{ padding: '18px 0', borderTop: '1px solid ' + colors.border, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '20px' }}
                     >
-                      <h4 style={{ color: colors.primary, margin: '0 0 5px 0', fontSize: '15px', fontWeight: 'bold' }}>
-                        {project.title}
-                      </h4>
+                      <div onClick={() => setSelectedSearchProject(project)} style={{ cursor: 'pointer', flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                          <h4 style={{ color: colors.primary, margin: 0, fontSize: '15px', fontWeight: 'bold' }}>
+                            {project.title}
+                          </h4>
 
-                      <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '12px' }}>
-                        {project.course}
-                      </p>
+                          {project.type === 'bachelor' && (
+                            <span style={{ backgroundColor: '#EDE7F6', color: '#4527A0', padding: '1px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                              Bachelor
+                            </span>
+                          )}
 
-                      <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px', lineHeight: '1.5' }}>
-                        {project.description}
-                      </p>
+                          {project.rating > 0 && (
+                            <span style={{ color: colors.accent, fontSize: '13px', fontWeight: 'bold' }}>
+                              ⭐ {project.rating}/5
+                            </span>
+                          )}
+                        </div>
+
+                        <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '12px' }}>
+                          {project.course}
+                        </p>
+
+                        <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px', lineHeight: '1.5' }}>
+                          {project.description}
+                        </p>
+
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          {project.programmingLanguages.map((lang, i) => (
+                            <span key={i} style={searchTag}>
+                              {lang}
+                            </span>
+                          ))}
+
+                          {project.githubLink && (
+                            <a href={project.githubLink} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ color: colors.accent, fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', marginLeft: '4px' }}>
+                              GitHub →
+                            </a>
+                          )}
+
+                          {project.demoVideo && (
+                            <a href={project.demoVideo} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ color: colors.accent, fontSize: '12px', fontWeight: 'bold', textDecoration: 'none' }}>
+                              Demo →
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -3031,6 +3127,10 @@ function InstructorDashboard() {
     }
 
     if (selectedInstructorDetail) {
+      const instructorProjects = allProjects.filter(
+        project => project.instructor === selectedInstructorDetail.name
+      )
+
       return (
         <>
           <button
@@ -3050,66 +3150,234 @@ function InstructorDashboard() {
             ← Back to Results
           </button>
 
-          <div style={searchDetailCard}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
-              <div
-                style={{
-                  ...searchAvatar(80),
-                  backgroundColor: avatarColors[selectedInstructorDetail.id % avatarColors.length],
-                  fontSize: '26px',
-                }}
-              >
-                {getInitials(selectedInstructorDetail.name)}
-              </div>
+          <div style={{ maxWidth: '900px' }}>
+            <div style={{ ...searchCard, padding: 0, overflow: 'hidden', marginBottom: '16px' }}>
+              <div style={{ height: '130px', background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)' }} />
 
-              <div>
-                <h2 style={{ color: colors.primary, fontSize: '24px', margin: '0 0 4px 0' }}>
+              <div style={{ padding: '0 30px 25px', position: 'relative' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '16px', gap: '16px', flexWrap: 'wrap' }}>
+                  <div style={{ position: 'relative', marginTop: '-45px' }}>
+                    <div
+                      style={{
+                        ...searchAvatar(90),
+                        backgroundColor: avatarColors[selectedInstructorDetail.id % avatarColors.length],
+                        fontSize: '32px',
+                        border: '4px solid ' + colors.card,
+                      }}
+                    >
+                      {getInitials(selectedInstructorDetail.name)}
+                    </div>
+                  </div>
+                </div>
+
+                <h2 style={{ color: colors.primary, margin: '0 0 3px 0', fontSize: '22px', fontWeight: 'bold' }}>
                   {selectedInstructorDetail.name}
                 </h2>
 
-                <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px' }}>
-                  {selectedInstructorDetail.email}
+                <p style={{ color: colors.accent, margin: '0 0 4px 0', fontSize: '14px', fontWeight: 'bold' }}>
+                  Course Instructor
                 </p>
 
-                <p style={{ color: colors.accent, margin: 0, fontSize: '13px' }}>
-                  {selectedInstructorDetail.education}
+                <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>
+                  {selectedInstructorDetail.email} • German University in Cairo
                 </p>
+
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '14px', alignItems: 'center' }}>
+                  <button
+                    onClick={() => startPrivateMessage({
+                      id: selectedInstructorDetail.id,
+                      name: selectedInstructorDetail.name,
+                      email: selectedInstructorDetail.email,
+                      role: 'Course Instructor',
+                      avatar: getInitials(selectedInstructorDetail.name),
+                      firstMessage: 'Hello, I would like to discuss your courses and projects.',
+                    })}
+                    style={searchAccentButton}
+                  >
+                    Send Message
+                  </button>
+                </div>
               </div>
             </div>
 
-            <p style={{ color: colors.text, fontSize: '14px', lineHeight: '1.7', marginBottom: '20px' }}>
-              {selectedInstructorDetail.bio}
-            </p>
+            <div style={{ ...searchCard, marginBottom: '16px', padding: '25px 30px' }}>
+              <h3 style={{ color: colors.primary, margin: '0 0 12px 0', fontSize: '16px', fontWeight: 'bold' }}>
+                About
+              </h3>
 
-            <h3 style={{ color: colors.primary, fontSize: '16px', marginBottom: '12px' }}>
-              Courses Teaching
-            </h3>
-
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
-              {selectedInstructorDetail.courses.map((course, i) => (
-                <div
-                  key={i}
-                  style={{
-                    backgroundColor: course === 'Bachelor Project' ? '#E8F0FE' : colors.background,
-                    border: `1px solid ${course === 'Bachelor Project' ? '#3F51B5' : colors.border}`,
-                    color: course === 'Bachelor Project' ? '#3F51B5' : colors.primary,
-                    padding: '8px 16px',
-                    borderRadius: '8px',
-                    fontSize: '13px',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {course}
-                </div>
-              ))}
+              <p
+                style={{
+                  color: selectedInstructorDetail.bio ? colors.text : colors.secondaryText,
+                  margin: 0,
+                  fontSize: '14px',
+                  lineHeight: '1.6',
+                  fontStyle: selectedInstructorDetail.bio ? 'normal' : 'italic',
+                }}
+              >
+                {selectedInstructorDetail.bio || 'No biography added yet'}
+              </p>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {selectedInstructorDetail.researchInterests.map((interest, i) => (
-                <span key={i} style={searchTag}>
-                  {interest}
+            <div style={{ ...searchCard, marginBottom: '16px', padding: '25px 30px' }}>
+              <h3 style={{ color: colors.primary, margin: '0 0 15px 0', fontSize: '16px', fontWeight: 'bold' }}>
+                Research Interests
+              </h3>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {selectedInstructorDetail.researchInterests && selectedInstructorDetail.researchInterests.length > 0 ? (
+                  selectedInstructorDetail.researchInterests.map((interest, i) => (
+                    <span key={i} style={searchTag}>
+                      {interest}
+                    </span>
+                  ))
+                ) : (
+                  <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>
+                    No research interests added yet
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div style={{ ...searchCard, marginBottom: '16px', padding: '25px 30px' }}>
+              <h3 style={{ color: colors.primary, margin: '0 0 12px 0', fontSize: '16px', fontWeight: 'bold' }}>
+                Education Background
+              </h3>
+
+              <p
+                style={{
+                  color: selectedInstructorDetail.education ? colors.text : colors.secondaryText,
+                  margin: 0,
+                  fontSize: '14px',
+                  lineHeight: '1.6',
+                  fontStyle: selectedInstructorDetail.education ? 'normal' : 'italic',
+                }}
+              >
+                {selectedInstructorDetail.education || 'No education background added yet'}
+              </p>
+            </div>
+
+            <div style={{ ...searchCard, marginBottom: '16px', padding: '25px 30px' }}>
+              <h3 style={{ color: colors.primary, margin: '0 0 16px 0', fontSize: '16px', fontWeight: 'bold' }}>
+                Linked Courses
+                <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
+                  ({selectedInstructorDetail.courses.length})
                 </span>
-              ))}
+              </h3>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+                {selectedInstructorDetail.courses.map((course, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      backgroundColor: colors.background,
+                      borderRadius: '10px',
+                      padding: '14px 16px',
+                      border: '1px solid ' + colors.border,
+                    }}
+                  >
+                    <p style={{ color: colors.primary, margin: '0 0 4px 0', fontSize: '14px', fontWeight: 'bold' }}>
+                      {course}
+                    </p>
+
+                    <p style={{ color: colors.secondaryText, margin: 0, fontSize: '12px' }}>
+                      Linked course
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ ...searchCard, padding: '25px 30px' }}>
+              <h3 style={{ color: colors.primary, margin: '0 0 20px 0', fontSize: '16px', fontWeight: 'bold' }}>
+                Listed Projects
+                <span style={{ color: colors.secondaryText, fontWeight: 'normal', fontSize: '14px', marginLeft: '8px' }}>
+                  ({instructorProjects.length})
+                </span>
+              </h3>
+
+              {instructorProjects.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '30px 0', borderTop: '1px solid ' + colors.border }}>
+                  <p style={{ color: colors.secondaryText, fontSize: '14px', margin: 0 }}>
+                    No listed projects yet
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  {instructorProjects.map((project) => (
+                    <div
+                      key={project.id}
+                      style={{
+                        padding: '18px 0',
+                        borderTop: '1px solid ' + colors.border,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        gap: '20px',
+                      }}
+                    >
+                      <div onClick={() => setSelectedSearchProject(project)} style={{ cursor: 'pointer', flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                          <h4 style={{ color: colors.primary, margin: 0, fontSize: '15px', fontWeight: 'bold' }}>
+                            {project.title}
+                          </h4>
+
+                          {project.type === 'bachelor' && (
+                            <span style={{ backgroundColor: '#EDE7F6', color: '#4527A0', padding: '1px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: 'bold' }}>
+                              Bachelor
+                            </span>
+                          )}
+
+                          {project.rating > 0 && (
+                            <span style={{ color: colors.accent, fontSize: '13px', fontWeight: 'bold' }}>
+                              ⭐ {project.rating}/5
+                            </span>
+                          )}
+                        </div>
+
+                        <p style={{ color: colors.secondaryText, margin: '0 0 8px 0', fontSize: '12px' }}>
+                          {project.course} • {project.studentName}
+                        </p>
+
+                        <p style={{ color: colors.text, margin: '0 0 10px 0', fontSize: '13px', lineHeight: '1.5' }}>
+                          {project.description}
+                        </p>
+
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          {project.programmingLanguages.map((lang, i) => (
+                            <span key={i} style={searchTag}>
+                              {lang}
+                            </span>
+                          ))}
+
+                          {project.githubLink && (
+                            <a
+                              href={project.githubLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={e => e.stopPropagation()}
+                              style={{ color: colors.accent, fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', marginLeft: '4px' }}
+                            >
+                              GitHub →
+                            </a>
+                          )}
+
+                          {project.demoVideo && (
+                            <a
+                              href={project.demoVideo}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={e => e.stopPropagation()}
+                              style={{ color: colors.accent, fontSize: '12px', fontWeight: 'bold', textDecoration: 'none' }}
+                            >
+                              Demo →
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </>
@@ -3399,7 +3667,7 @@ function InstructorDashboard() {
           <>
             <input
               type="text"
-              placeholder="Search by instructor name... e.g. Dr. Sara Mohamed"
+              placeholder="Search by instructor name, course, or email... e.g. Dr. Sara Mohamed or Internet Applications"
               value={instructorQuery}
               onChange={e => setInstructorQuery(e.target.value)}
               style={searchPageInput}
@@ -3577,63 +3845,11 @@ function InstructorDashboard() {
               </div>
 
               <button
-                onClick={() => setShowSidebarPhotoMenu(true)}
+                onClick={() => setShowPhotoModal(true)}
                 style={photoEditButton}
               >
                 ✎
               </button>
-
-              {showSidebarPhotoMenu && (
-                <>
-                  <div
-                    onClick={() => setShowSidebarPhotoMenu(false)}
-                    style={{
-                      position: 'fixed',
-                      inset: 0,
-                      zIndex: 10,
-                    }}
-                  />
-
-                  <div style={photoMenuStyle}>
-                    <p style={photoMenuTitle}>Profile Photo</p>
-
-                    <label style={photoMenuItem}>
-                      Upload Photo
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        hidden
-                      />
-                    </label>
-
-                    <label style={photoMenuItem}>
-                      Take Photo
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="user"
-                        onChange={handleImageUpload}
-                        hidden
-                      />
-                    </label>
-
-                    <button
-                      onClick={viewPhoto}
-                      style={photoMenuButton}
-                    >
-                      View Photo
-                    </button>
-
-                    <button
-                      onClick={deletePhoto}
-                      style={photoMenuDelete}
-                    >
-                      Remove Photo
-                    </button>
-                  </div>
-                </>
-              )}
             </div>
 
             <div style={{ minWidth: 0 }}>
@@ -3729,10 +3945,311 @@ function InstructorDashboard() {
         </main>
         </div>
       </div>
+
+      {showPhotoModal && (
+        <div
+          onClick={() => setShowPhotoModal(false)}
+          style={modalOverlayStyle}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={photoMenuModalStyle}
+          >
+            <button
+              onClick={() => setShowPhotoModal(false)}
+              style={modalCloseButtonStyle}
+            >
+              ×
+            </button>
+
+            <h2 style={photoModalTitleStyle}>Profile Photo</h2>
+
+            <p style={photoModalSubtitleStyle}>
+              Update, view, or remove your instructor profile photo.
+            </p>
+
+            <div style={photoPreviewCircleStyle}>
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt="Instructor profile"
+                  style={photoPreviewImageStyle}
+                />
+              ) : (
+                <span>{instructorInitials}</span>
+              )}
+            </div>
+
+            <div style={photoModalActionGridStyle}>
+              <button type="button" onClick={openCamera} style={photoActionButtonStyle}>
+                Take Photo
+              </button>
+
+              <label style={photoActionButtonStyle}>
+                Upload Photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  style={{ display: 'none' }}
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={viewPhoto}
+                disabled={!profileImage}
+                style={{
+                  ...photoActionButtonStyle,
+                  opacity: profileImage ? 1 : 0.45,
+                  cursor: profileImage ? 'pointer' : 'not-allowed',
+                }}
+              >
+                View Photo
+              </button>
+
+              <button
+                type="button"
+                onClick={deletePhoto}
+                disabled={!profileImage}
+                style={{
+                  ...photoRemoveButtonStyle,
+                  opacity: profileImage ? 1 : 0.45,
+                  cursor: profileImage ? 'pointer' : 'not-allowed',
+                }}
+              >
+                Remove Photo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewingPhoto && (
+        <div
+          onClick={() => setViewingPhoto(false)}
+          style={photoViewerOverlayStyle}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={photoViewerModalStyle}
+          >
+            <button
+              onClick={() => setViewingPhoto(false)}
+              style={modalCloseButtonStyle}
+            >
+              ×
+            </button>
+
+            <h2 style={photoViewerTitleStyle}>Profile Photo</h2>
+
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt="Instructor profile"
+                style={photoViewerImageStyle}
+              />
+            ) : (
+              <p style={{ color: colors.secondaryText }}>No photo uploaded yet</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {showCamera && (
+        <div style={photoViewerOverlayStyle}>
+          <div style={cameraModalStyle}>
+            <button
+              onClick={closeCamera}
+              style={modalCloseButtonStyle}
+            >
+              ×
+            </button>
+
+            <h2 style={photoViewerTitleStyle}>Take Profile Photo</h2>
+
+            <video
+              ref={cameraVideoRef}
+              autoPlay
+              playsInline
+              style={cameraVideoStyle}
+            />
+
+            <button
+              onClick={capturePhoto}
+              style={capturePhotoButtonStyle}
+            >
+              Capture Photo
+            </button>
+          </div>
+        </div>
+      )}
     </>
   )
 }
 
+
+const modalOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 1000,
+}
+
+const photoMenuModalStyle = {
+  backgroundColor: colors.card,
+  borderRadius: '18px',
+  width: '420px',
+  padding: '28px',
+  boxShadow: '0 20px 50px rgba(0,0,0,0.25)',
+  border: '1px solid ' + colors.border,
+  textAlign: 'center',
+  position: 'relative',
+}
+
+const modalCloseButtonStyle = {
+  position: 'absolute',
+  top: '14px',
+  right: '16px',
+  border: 'none',
+  backgroundColor: 'transparent',
+  color: colors.secondaryText,
+  fontSize: '24px',
+  cursor: 'pointer',
+  lineHeight: 1,
+}
+
+const photoModalTitleStyle = {
+  color: colors.primary,
+  margin: '0 0 6px 0',
+  fontSize: '22px',
+}
+
+const photoModalSubtitleStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 24px 0',
+  fontSize: '14px',
+}
+
+const photoPreviewCircleStyle = {
+  width: '150px',
+  height: '150px',
+  borderRadius: '50%',
+  margin: '0 auto 26px auto',
+  overflow: 'hidden',
+  border: '4px solid ' + colors.accent,
+  backgroundColor: colors.accent,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: 'white',
+  fontSize: '46px',
+  fontWeight: 'bold',
+}
+
+const photoPreviewImageStyle = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+}
+
+const photoModalActionGridStyle = {
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr',
+  gap: '12px',
+}
+
+const photoActionButtonStyle = {
+  backgroundColor: colors.background,
+  color: colors.primary,
+  border: '1px solid ' + colors.border,
+  padding: '12px 16px',
+  borderRadius: '10px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  fontFamily: 'inherit',
+  textAlign: 'center',
+  boxSizing: 'border-box',
+}
+
+const photoRemoveButtonStyle = {
+  backgroundColor: '#FFF0F0',
+  color: '#C62828',
+  border: '1px solid #F2C5C5',
+  padding: '12px 16px',
+  borderRadius: '10px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  fontFamily: 'inherit',
+}
+
+const photoViewerOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0,0,0,0.65)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 1000,
+}
+
+const photoViewerModalStyle = {
+  backgroundColor: colors.card,
+  borderRadius: '14px',
+  padding: '24px',
+  width: '360px',
+  textAlign: 'center',
+  position: 'relative',
+}
+
+const photoViewerTitleStyle = {
+  color: colors.primary,
+  margin: '0 0 18px 0',
+  fontSize: '18px',
+}
+
+const photoViewerImageStyle = {
+  width: '220px',
+  height: '220px',
+  borderRadius: '50%',
+  objectFit: 'cover',
+  border: '3px solid ' + colors.accent,
+}
+
+const cameraModalStyle = {
+  backgroundColor: colors.card,
+  borderRadius: '14px',
+  padding: '24px',
+  width: '480px',
+  textAlign: 'center',
+  position: 'relative',
+}
+
+const cameraVideoStyle = {
+  width: '100%',
+  maxHeight: '300px',
+  borderRadius: '12px',
+  backgroundColor: 'black',
+  objectFit: 'cover',
+  marginBottom: '18px',
+}
+
+const capturePhotoButtonStyle = {
+  border: 'none',
+  backgroundColor: colors.accent,
+  color: 'white',
+  padding: '12px 24px',
+  borderRadius: '8px',
+  fontWeight: 'bold',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontFamily: 'inherit',
+}
 
 const homeMainStyle = {
   flex: 1,

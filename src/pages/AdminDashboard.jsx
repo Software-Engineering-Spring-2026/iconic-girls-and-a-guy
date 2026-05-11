@@ -1181,6 +1181,7 @@ const stats = [
               setSearchProjectMessage('')
             }}
             style={searchBackBtnStyle}
+            {...searchBackButtonEvents}
           >
             ← Back to Results
           </button>
@@ -1407,7 +1408,11 @@ const stats = [
 
       return (
         <>
-          <button onClick={() => setSelectedSearchPortfolio(null)} style={searchBackBtnStyle}>
+          <button
+            onClick={() => setSelectedSearchPortfolio(null)}
+            style={searchBackBtnStyle}
+            {...searchBackButtonEvents}
+          >
             ← Back to Results
           </button>
 
@@ -1507,7 +1512,11 @@ const stats = [
 
       return (
         <>
-          <button onClick={() => setSelectedSearchInstructor(null)} style={searchBackBtnStyle}>
+          <button
+            onClick={() => setSelectedSearchInstructor(null)}
+            style={searchBackBtnStyle}
+            {...searchBackButtonEvents}
+          >
             ← Back to Results
           </button>
 
@@ -4404,6 +4413,7 @@ const adminHomeCardStyle = {
   borderRadius: '12px',
   padding: '25px',
   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  transition: 'all 0.2s ease',
 }
 
 const adminCardHeaderStyle = {
@@ -4590,6 +4600,19 @@ const searchSmallTagStyle = {
   fontWeight: 'bold',
 }
 
+const searchBackButtonEvents = {
+  onMouseEnter: event => {
+    event.currentTarget.style.backgroundColor = '#2C1810'
+    event.currentTarget.style.color = '#FFFFFF'
+    event.currentTarget.style.borderColor = '#2C1810'
+  },
+  onMouseLeave: event => {
+    event.currentTarget.style.backgroundColor = '#FFFFFF'
+    event.currentTarget.style.color = '#4B3A2F'
+    event.currentTarget.style.borderColor = '#E0D5C5'
+  },
+}
+
 const searchBackBtnStyle = {
   backgroundColor: '#FFFFFF',
   color: '#4B3A2F',
@@ -4602,6 +4625,7 @@ const searchBackBtnStyle = {
   marginBottom: '20px',
   display: 'inline-block',
   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  transition: 'all 0.2s ease',
 }
 
 const searchPrimaryLinkStyle = {

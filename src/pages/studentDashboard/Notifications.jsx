@@ -6,7 +6,7 @@ import StudentSidebar from '../../components/StudentSidebar'
 
 function NotificationsPage() {
   const navigate = useNavigate()
-  const { currentUser, getUserNotifications, markNotificationRead, markAllNotificationsRead } = useAuth()
+  const { currentUser, getUserNotifications, markNotificationRead, markAllNotificationsRead, markAllNotificationsUnread } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [filter, setFilter] = useState('all')
 
@@ -33,6 +33,24 @@ function NotificationsPage() {
   })
 
   const unreadCount = allNotifications.filter(n => !n.read).length
+  const readCount = allNotifications.filter(n => n.read).length
+
+  const handleMarkAllUnread = () => {
+    if (typeof markAllNotificationsUnread === 'function') {
+      markAllNotificationsUnread()
+      return
+    }
+
+    const storedNotifications = JSON.parse(localStorage.getItem('guchub_notifications') || '[]')
+    const updatedNotifications = storedNotifications.map(notification =>
+      notification.userId === currentUser?.id
+        ? { ...notification, read: false }
+        : notification
+    )
+
+    localStorage.setItem('guchub_notifications', JSON.stringify(updatedNotifications))
+    window.location.reload()
+  }
 
   const handleNotificationClick = (notif) => {
     if (!notificationsEnabled) return
@@ -81,26 +99,26 @@ function NotificationsPage() {
           <div>
             <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>
               Notifications
-              {notificationsEnabled && unreadCount > 0 && (
-                <span style={{ backgroundColor: colors.primary, color: 'white', borderRadius: '12px', padding: '2px 10px', fontSize: '14px', marginLeft: '10px', fontWeight: 'normal' }}>
-                  {unreadCount} unread
-                </span>
-              )}
             </h1>
-            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-              {notificationsEnabled ? 'Click on a notification to view it' : 'Notifications are currently turned off'}
-            </p>
+
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {notificationsEnabled && unreadCount > 0 && (
-              <button
-                onClick={markAllNotificationsRead}
-                style={{ backgroundColor: 'transparent', color: colors.primary, border: '1px solid ' + colors.border, padding: '8px 18px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px' }}
-              >
-                Mark All as Read
-              </button>
-            )}
+            <button
+              onClick={markAllNotificationsRead}
+              disabled={!notificationsEnabled || unreadCount === 0}
+              style={actionButtonStyle(!notificationsEnabled || unreadCount === 0)}
+            >
+              Mark all as read
+            </button>
+
+            <button
+              onClick={handleMarkAllUnread}
+              disabled={!notificationsEnabled || readCount === 0}
+              style={actionButtonStyle(!notificationsEnabled || readCount === 0)}
+            >
+              Mark all as unread
+            </button>
 
             {/* Toggle Switch */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: colors.card, padding: '8px 16px', borderRadius: '8px', border: '1px solid ' + colors.border }}>
@@ -260,5 +278,19 @@ function NotificationsPage() {
     </div>
   )
 }
+
+
+const actionButtonStyle = (disabled) => ({
+  backgroundColor: colors.card,
+  color: disabled ? colors.secondaryText : colors.primary,
+  border: '1px solid ' + colors.border,
+  padding: '9px 16px',
+  borderRadius: '8px',
+  cursor: disabled ? 'not-allowed' : 'pointer',
+  fontSize: '13px',
+  fontWeight: 'bold',
+  opacity: disabled ? 0.55 : 1,
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+})
 
 export default NotificationsPage

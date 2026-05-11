@@ -516,6 +516,12 @@ export function AuthProvider({ children }) {
     localStorage.setItem('guchub_notifications', JSON.stringify(updated))
   }
 
+  const markAllNotificationsUnread = () => {
+    const updated = notifications.map(n => ({ ...n, read: false }))
+    setNotifications(updated)
+    localStorage.setItem('guchub_notifications', JSON.stringify(updated))
+  }
+
   const addNotification = (notification) => {
     const newNotif = {
       ...notification,
@@ -567,6 +573,7 @@ export function AuthProvider({ children }) {
       invitations,
       markNotificationRead,
       markAllNotificationsRead,
+      markAllNotificationsUnread,
       addNotification,
       acceptInvitation,
       rejectInvitation,

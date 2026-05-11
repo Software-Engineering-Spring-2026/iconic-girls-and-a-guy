@@ -81,9 +81,7 @@ function MyProjectsPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
           <div>
             <h1 style={{ color: colors.primary, fontSize: '26px', margin: 0 }}>My Projects</h1>
-            <p style={{ color: colors.secondaryText, margin: '5px 0 0 0', fontSize: '14px' }}>
-              Projects you created and projects you collaborate on
-            </p>
+
           </div>
           <button
             onClick={() => navigate('/student/create-project')}
