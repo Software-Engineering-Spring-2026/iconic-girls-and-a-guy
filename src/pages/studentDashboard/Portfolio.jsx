@@ -23,6 +23,29 @@ function StudentPortfolioPage() {
   const [showCamera, setShowCamera] = useState(false)
   const [cameraStream, setCameraStream] = useState(null)
 
+  const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [actionFeedback, setActionFeedback] = useState('')
+
+  const showActionFeedback = (message) => {
+    if (!message) return
+    setActionFeedback(message)
+    setTimeout(() => setActionFeedback(''), 3000)
+  }
+
+  const openDeleteConfirm = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm }) => {
+    setDeleteConfirm({ title, message, note, confirmText, onConfirm })
+  }
+
+  const closeDeleteConfirm = () => {
+    setDeleteConfirm(null)
+  }
+
+  const confirmDeleteAction = () => {
+    if (deleteConfirm?.onConfirm) deleteConfirm.onConfirm()
+    showActionFeedback(deleteConfirm?.feedbackMessage || 'Action completed successfully.')
+    setDeleteConfirm(null)
+  }
+
   const [form, setForm] = useState({
     major: currentUser?.major || '',
     skills: currentUser?.skills || [],
@@ -78,15 +101,24 @@ function StudentPortfolioPage() {
       setProfilePicture(reader.result)
       localStorage.setItem(photoStorageKey, reader.result)
       setShowPhotoModal(false)
+      showActionFeedback('Profile photo uploaded successfully')
     }
 
     reader.readAsDataURL(file)
   }
 
   const handleDeletePhoto = () => {
-    setProfilePicture(null)
-    localStorage.removeItem(photoStorageKey)
-    setShowPhotoModal(false)
+    openDeleteConfirm({
+      title: 'Remove Profile Photo?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        setProfilePicture(null)
+        localStorage.removeItem(photoStorageKey)
+        setShowPhotoModal(false)
+        showActionFeedback('Profile photo removed successfully')
+      },
+    })
   }
 
   const openCamera = async () => {
@@ -128,6 +160,7 @@ function StudentPortfolioPage() {
 
     setProfilePicture(imageData)
     localStorage.setItem(photoStorageKey, imageData)
+    showActionFeedback('Profile photo captured successfully')
     closeCamera()
   }
 
@@ -152,6 +185,8 @@ function StudentPortfolioPage() {
   }
 
   return (
+    <>
+
     <div style={{ display: 'flex', backgroundColor: colors.background, minHeight: '100vh' }}>
       <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
@@ -612,7 +647,18 @@ function StudentPortfolioPage() {
                     </div>
 
                     <button
-                      onClick={() => updateProject(project.id, { showOnPortfolio: false })}
+                      onClick={() => {
+                        openDeleteConfirm({
+                          title: 'Remove Project?',
+                          message: 'This action cannot be undone.',
+                          note: `${project.title} will be removed from your portfolio.`,
+                          confirmText: 'Yes, Remove',
+                          onConfirm: () => {
+                            updateProject(project.id, { showOnPortfolio: false })
+                            showActionFeedback('Project removed from portfolio successfully')
+                          },
+                        })
+                      }}
                       style={{
                         backgroundColor: 'transparent',
                         color: colors.secondaryText,
@@ -919,6 +965,20 @@ function StudentPortfolioPage() {
         </div>
       )}
     </div>
+  
+      {actionFeedback && <ActionFeedback message={actionFeedback} />}
+
+      {deleteConfirm && (
+        <ConfirmDeleteModal
+          title={deleteConfirm.title}
+          message={deleteConfirm.message}
+          note={deleteConfirm.note}
+          confirmText={deleteConfirm.confirmText}
+          onConfirm={confirmDeleteAction}
+          onCancel={closeDeleteConfirm}
+        />
+      )}
+    </>
   )
 }
 
@@ -946,6 +1006,118 @@ const photoRemoveButton = {
   fontSize: '14px',
   fontWeight: 'bold',
   fontFamily: 'inherit',
+}
+
+
+
+const ActionFeedback = ({ message }) => (
+  <div style={actionFeedbackStyle}>
+    ✓ {message}
+  </div>
+)
+
+const actionFeedbackStyle = {
+  position: 'fixed',
+  top: '24px',
+  right: '28px',
+  zIndex: 10001,
+  backgroundColor: '#E8F5E9',
+  color: '#2C7A4B',
+  border: '1px solid #B9E0C0',
+  borderRadius: '10px',
+  padding: '12px 18px',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  boxShadow: '0 8px 22px rgba(0,0,0,0.12)',
+}
+
+const ConfirmDeleteModal = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm, onCancel }) => (
+  <div style={confirmOverlayStyle}>
+    <div style={confirmBoxStyle}>
+      <h2 style={confirmTitleStyle}>{title}</h2>
+      <p style={confirmMessageStyle}>{message}</p>
+      {note && <p style={confirmNoteStyle}>{note}</p>}
+      <div style={confirmButtonRowStyle}>
+        <button type="button" onClick={onConfirm} style={confirmDangerButtonStyle}>
+          {confirmText}
+        </button>
+        <button type="button" onClick={onCancel} style={confirmCancelButtonStyle}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+)
+
+const confirmOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 10000,
+}
+
+const confirmBoxStyle = {
+  backgroundColor: '#FFFFFF',
+  borderRadius: '14px',
+  width: '100%',
+  maxWidth: '420px',
+  padding: '36px 34px 30px',
+  textAlign: 'center',
+  boxShadow: '0 16px 45px rgba(0,0,0,0.22)',
+  border: '1px solid #E0D5C5',
+}
+
+const confirmTitleStyle = {
+  color: colors.primary,
+  margin: '0 0 14px 0',
+  fontSize: '21px',
+  fontWeight: 'bold',
+}
+
+const confirmMessageStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 12px 0',
+  fontSize: '14px',
+  lineHeight: '1.6',
+}
+
+const confirmNoteStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 22px 0',
+  fontSize: '13px',
+  lineHeight: '1.6',
+}
+
+const confirmButtonRowStyle = {
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '10px',
+  marginTop: '22px',
+}
+
+const confirmDangerButtonStyle = {
+  backgroundColor: '#D32F2F',
+  color: '#FFFFFF',
+  border: 'none',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+}
+
+const confirmCancelButtonStyle = {
+  backgroundColor: '#FFFFFF',
+  color: colors.secondaryText,
+  border: '1px solid #E0D5C5',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
 }
 
 export default StudentPortfolioPage

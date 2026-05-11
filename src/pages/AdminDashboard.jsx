@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../AuthContext'
+import colors from '../colors'
 import { allProjects, allPortfolios, allInstructors, allCourses, allMajors } from '../data/searchDummyData'
 
 const allSkills = [
@@ -35,6 +36,29 @@ function AdminDashboard() {
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [instructorRequestFilter, setInstructorRequestFilter] = useState('all')
   const [selectedEmployer, setSelectedEmployer] = useState(null)
+
+  const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [actionFeedback, setActionFeedback] = useState('')
+
+  const showActionFeedback = (message) => {
+    if (!message) return
+    setActionFeedback(message)
+    setTimeout(() => setActionFeedback(''), 3000)
+  }
+
+  const openDeleteConfirm = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm }) => {
+    setDeleteConfirm({ title, message, note, confirmText, onConfirm })
+  }
+
+  const closeDeleteConfirm = () => {
+    setDeleteConfirm(null)
+  }
+
+  const confirmDeleteAction = () => {
+    if (deleteConfirm?.onConfirm) deleteConfirm.onConfirm()
+    showActionFeedback(deleteConfirm?.feedbackMessage || 'Action completed successfully.')
+    setDeleteConfirm(null)
+  }
 
 
   const [searchActiveTab, setSearchActiveTab] = useState('projects')
@@ -375,6 +399,7 @@ function AdminDashboard() {
     const updatedStatuses = { ...userStatuses, [email]: status }
     setUserStatuses(updatedStatuses)
     localStorage.setItem('admin_user_statuses', JSON.stringify(updatedStatuses))
+    showActionFeedback(`User account ${status.toLowerCase()} successfully`)
   }
 
   const saveEmployerApplications = (updatedApplications) => {
@@ -908,14 +933,18 @@ const stats = [
   }
 
   const handleDeleteCourse = (courseId) => {
-    const confirmed = window.confirm('Are you sure you want to delete this course?')
-    if (!confirmed) return
+    openDeleteConfirm({
+      title: 'Delete Course?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Delete',
+      onConfirm: () => {
+        const updatedCourses = courses.filter(course => course.id !== courseId)
+        saveCourses(updatedCourses)
+        setCourseMessage('Course deleted successfully')
 
-    const updatedCourses = courses.filter(course => course.id !== courseId)
-    saveCourses(updatedCourses)
-    setCourseMessage('Course deleted successfully')
-
-    if (editingCourseId === courseId) resetCourseForm()
+        if (editingCourseId === courseId) resetCourseForm()
+      },
+    })
   }
 
   const handleInstructorRequestDecision = (requestId, decision) => {
@@ -1082,15 +1111,20 @@ const stats = [
     const nextValue = !notificationsEnabled
     setNotificationsEnabled(nextValue)
     localStorage.setItem('admin_notifications_enabled', String(nextValue))
+    showActionFeedback(nextValue ? 'Notifications turned on' : 'Notifications turned off')
   }
 
   const deleteNotification = (notificationId) => {
-    const confirmed = window.confirm('Are you sure you want to delete this notification?')
-    if (!confirmed) return
-
-    const updatedNotifications = notifications.filter(notification => notification.id !== notificationId)
-    saveNotifications(updatedNotifications)
-    setNotificationMessage('Notification deleted successfully')
+    openDeleteConfirm({
+      title: 'Delete Notification?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Delete',
+      onConfirm: () => {
+        const updatedNotifications = notifications.filter(notification => notification.id !== notificationId)
+        saveNotifications(updatedNotifications)
+        setNotificationMessage('Notification deleted successfully')
+      },
+    })
   }
 
   const getSearchProjectFlag = (project) => {
@@ -1142,13 +1176,20 @@ const stats = [
   const removeSearchProjectFlag = () => {
     if (!selectedSearchProject) return
 
-    const existingFlag = getSearchProjectFlag(selectedSearchProject)
-    if (!existingFlag) return
+    openDeleteConfirm({
+      title: 'Remove Project Flag?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        const existingFlag = getSearchProjectFlag(selectedSearchProject)
+        if (!existingFlag) return
 
-    const updatedProjects = flaggedProjects.filter(project => project.id !== existingFlag.id)
-    saveFlaggedProjects(updatedProjects)
-    setSearchProjectFlagReason('')
-    setSearchProjectMessage('Project flag removed successfully.')
+        const updatedProjects = flaggedProjects.filter(project => project.id !== existingFlag.id)
+        saveFlaggedProjects(updatedProjects)
+        setSearchProjectFlagReason('')
+        setSearchProjectMessage('Project flag removed successfully.')
+      },
+    })
   }
 
   const openSearchProject = (project) => {
@@ -2084,6 +2125,8 @@ const stats = [
   }
 
   return (
+    <>
+
     <div style={pageStyle}>
       {sidebarOpen && (
         <div style={sidebarStyle}>
@@ -3396,6 +3439,20 @@ const stats = [
 
       </div>
     </div>
+  
+      {actionFeedback && <ActionFeedback message={actionFeedback} />}
+
+      {deleteConfirm && (
+        <ConfirmDeleteModal
+          title={deleteConfirm.title}
+          message={deleteConfirm.message}
+          note={deleteConfirm.note}
+          confirmText={deleteConfirm.confirmText}
+          onConfirm={confirmDeleteAction}
+          onCancel={closeDeleteConfirm}
+        />
+      )}
+    </>
   )
 }
 
@@ -5655,6 +5712,118 @@ const adminUsersEmptyTextStyle = {
   color: '#8A7B6F',
   margin: 0,
   fontSize: '14px',
+}
+
+
+
+const ActionFeedback = ({ message }) => (
+  <div style={actionFeedbackStyle}>
+    ✓ {message}
+  </div>
+)
+
+const actionFeedbackStyle = {
+  position: 'fixed',
+  top: '24px',
+  right: '28px',
+  zIndex: 10001,
+  backgroundColor: '#E8F5E9',
+  color: '#2C7A4B',
+  border: '1px solid #B9E0C0',
+  borderRadius: '10px',
+  padding: '12px 18px',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  boxShadow: '0 8px 22px rgba(0,0,0,0.12)',
+}
+
+const ConfirmDeleteModal = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm, onCancel }) => (
+  <div style={confirmOverlayStyle}>
+    <div style={confirmBoxStyle}>
+      <h2 style={confirmTitleStyle}>{title}</h2>
+      <p style={confirmMessageStyle}>{message}</p>
+      {note && <p style={confirmNoteStyle}>{note}</p>}
+      <div style={confirmButtonRowStyle}>
+        <button type="button" onClick={onConfirm} style={confirmDangerButtonStyle}>
+          {confirmText}
+        </button>
+        <button type="button" onClick={onCancel} style={confirmCancelButtonStyle}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+)
+
+const confirmOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 10000,
+}
+
+const confirmBoxStyle = {
+  backgroundColor: '#FFFFFF',
+  borderRadius: '14px',
+  width: '100%',
+  maxWidth: '420px',
+  padding: '36px 34px 30px',
+  textAlign: 'center',
+  boxShadow: '0 16px 45px rgba(0,0,0,0.22)',
+  border: '1px solid #E0D5C5',
+}
+
+const confirmTitleStyle = {
+  color: colors.primary,
+  margin: '0 0 14px 0',
+  fontSize: '21px',
+  fontWeight: 'bold',
+}
+
+const confirmMessageStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 12px 0',
+  fontSize: '14px',
+  lineHeight: '1.6',
+}
+
+const confirmNoteStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 22px 0',
+  fontSize: '13px',
+  lineHeight: '1.6',
+}
+
+const confirmButtonRowStyle = {
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '10px',
+  marginTop: '22px',
+}
+
+const confirmDangerButtonStyle = {
+  backgroundColor: '#D32F2F',
+  color: '#FFFFFF',
+  border: 'none',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+}
+
+const confirmCancelButtonStyle = {
+  backgroundColor: '#FFFFFF',
+  color: colors.secondaryText,
+  border: '1px solid #E0D5C5',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
 }
 
 export default AdminDashboard

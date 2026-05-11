@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import colors from '../colors'
@@ -40,6 +40,29 @@ function EmployerDashboard() {
 
   const [selectedSection, setSelectedSection] = useState('Home')
   const [sidebarOpen, setSidebarOpen] = useState(true)
+
+  const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [actionFeedback, setActionFeedback] = useState('')
+
+  const showActionFeedback = (message) => {
+    if (!message) return
+    setActionFeedback(message)
+    setTimeout(() => setActionFeedback(''), 3000)
+  }
+
+  const openDeleteConfirm = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm }) => {
+    setDeleteConfirm({ title, message, note, confirmText, onConfirm })
+  }
+
+  const closeDeleteConfirm = () => {
+    setDeleteConfirm(null)
+  }
+
+  const confirmDeleteAction = () => {
+    if (deleteConfirm?.onConfirm) deleteConfirm.onConfirm()
+    showActionFeedback(deleteConfirm?.feedbackMessage || 'Action completed successfully.')
+    setDeleteConfirm(null)
+  }
 
   const [companyProfile, setCompanyProfile] = useState(() => {
     const saved = localStorage.getItem('employer_company_profile_' + companyEmail)
@@ -316,16 +339,8 @@ function EmployerDashboard() {
     .sort((a, b) => portfolioSort === 'projects_desc' ? b.projectCount - a.projectCount : a.projectCount - b.projectCount)
 
   const filteredInstructors = allInstructors.filter(inst => {
-    const normalizedQuery = instructorQuery.trim().toLowerCase()
-
-    const matchesSearch =
-      normalizedQuery === '' ||
-      inst.name.toLowerCase().includes(normalizedQuery) ||
-      inst.email.toLowerCase().includes(normalizedQuery) ||
-      inst.courses.some(course => course.toLowerCase().includes(normalizedQuery))
-
+    const matchesSearch = instructorQuery === '' || inst.name.toLowerCase().includes(instructorQuery.toLowerCase())
     const matchesCourse = selectedCourseFilter === '' || inst.courses.includes(selectedCourseFilter)
-
     return matchesSearch && matchesCourse
   })
 
@@ -337,12 +352,32 @@ function EmployerDashboard() {
 
   const menuItems = ['Home', 'Company Profile', 'Search', 'My Internships', 'Applications', 'Favorites', 'Recommended', 'Statistics', 'Notifications', 'Messages']
 
-  const getPageSubtitle = () => ''
+  const getPageSubtitle = () => {
+    if (selectedSection === 'Home') return `${companyName} employer workspace`
+    if (selectedSection === 'Company Profile') return 'Manage company biography, address, contact information, and Google Maps location.'
+    if (selectedSection === 'My Internships') return 'View your internships, edit details, and review applicants.'
+    if (selectedSection === 'Applications') return 'Review applications submitted to your internship postings.'
+    if (selectedSection === 'Favorites') return 'Your saved projects and student portfolios.'
+    if (selectedSection === 'Recommended') return 'Top-rated projects curated for employers.'
+    if (selectedSection === 'Statistics') return 'Track internships offered and students who interned with your company.'
+    if (selectedSection === 'Notifications') return ''
+    if (selectedSection === 'Messages') return 'View and send private messages.'
+    if (selectedSection === 'Search') return 'Discover projects, portfolios, and instructors across GUC.'
+    return ''
+  }
 
   const handleLogout = () => {
     logout?.()
     navigate('/login')
   }
+
+  useEffect(() => {
+    const latestFeedback = profileMessage || internshipMessage
+
+    if (latestFeedback) {
+      showActionFeedback(latestFeedback)
+    }
+  }, [profileMessage, internshipMessage])
 
   const saveCompanyProfile = () => {
     setCompanyProfile(profileDraft)
@@ -358,19 +393,27 @@ function EmployerDashboard() {
   }
 
   const removeCompanyInformation = () => {
-    const empty = {
-      biography: '',
-      address: '',
-      contactEmail: companyEmail,
-      phone: '',
-      website: '',
-      location: '',
-    }
-    setCompanyProfile(empty)
-    setProfileDraft(empty)
-    localStorage.setItem('employer_company_profile_' + companyEmail, JSON.stringify(empty))
-    setProfileMessage('Company information removed. Contact email was kept from your account.')
-    setIsEditingProfile(true)
+    openDeleteConfirm({
+      title: 'Remove Company Information?',
+      message: 'This action cannot be undone.',
+      note: 'Your contact email will be kept from your account.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        const empty = {
+          biography: '',
+          address: '',
+          contactEmail: companyEmail,
+          phone: '',
+          website: '',
+          location: '',
+        }
+        setCompanyProfile(empty)
+        setProfileDraft(empty)
+        localStorage.setItem('employer_company_profile_' + companyEmail, JSON.stringify(empty))
+        setProfileMessage('Company information removed. Contact email was kept from your account.')
+        setIsEditingProfile(true)
+      },
+    })
   }
 
   const handleProfileChange = (e) => {
@@ -414,28 +457,27 @@ function EmployerDashboard() {
   const choosePhoto = (event) => {
     const file = event.target.files[0]
     if (!file) return
-
-    if (!file.type.startsWith('image/')) {
-      alert('Please upload an image file')
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
-    }
-
     const reader = new FileReader()
     reader.onload = () => {
       setProfilePhoto(reader.result)
       localStorage.setItem('employer_company_photo_' + companyEmail, reader.result)
       setShowPhotoMenu(false)
-      if (fileInputRef.current) fileInputRef.current.value = ''
     }
     reader.readAsDataURL(file)
   }
 
   const removeProfilePhoto = () => {
-    setProfilePhoto('')
-    localStorage.removeItem('employer_company_photo_' + companyEmail)
-    setShowPhotoMenu(false)
-    if (fileInputRef.current) fileInputRef.current.value = ''
+    openDeleteConfirm({
+      title: 'Remove Profile Photo?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        setProfilePhoto('')
+        localStorage.removeItem('employer_company_photo_' + companyEmail)
+        setShowPhotoMenu(false)
+        if (fileInputRef.current) fileInputRef.current.value = ''
+      },
+    })
   }
 
   const handleInternshipChange = (e) => {
@@ -471,15 +513,22 @@ function EmployerDashboard() {
 
   const deleteInternship = () => {
     if (!selectedInternship) return
-    const confirmed = window.confirm('Are you sure you want to delete this internship?')
-    if (!confirmed) return
-    const remainingInternships = internships.filter(internship => internship.id !== selectedInternship.id)
-    setInternships(remainingInternships)
-    setSelectedInternshipId(remainingInternships[0]?.id || null)
-    setShowApplicants(false)
-    setSelectedApplicant(null)
-    setInternshipView('list')
-    setInternshipMessage('Internship deleted successfully.')
+
+    openDeleteConfirm({
+      title: 'Delete Internship?',
+      message: 'This action cannot be undone.',
+      note: 'Applications connected to this internship will no longer be shown with it.',
+      confirmText: 'Yes, Delete',
+      onConfirm: () => {
+        const remainingInternships = internships.filter(internship => internship.id !== selectedInternship.id)
+        setInternships(remainingInternships)
+        setSelectedInternshipId(remainingInternships[0]?.id || null)
+        setShowApplicants(false)
+        setSelectedApplicant(null)
+        setInternshipView('list')
+        setInternshipMessage('Internship deleted successfully.')
+      },
+    })
   }
 
   const toggleArchiveInternship = () => {
@@ -1358,6 +1407,9 @@ function EmployerDashboard() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '15px', marginBottom: '24px', flexWrap: 'wrap' }}>
           <div>
             <h1 style={pageTitleStyle}>My Internships</h1>
+            <p style={pageSubtitleStyle}>
+              View your internship postings. Open one to edit details or review applicants.
+            </p>
           </div>
           <button type="button" onClick={addInternship} style={primarySmallButtonStyle}>+ Add Internship</button>
         </div>
@@ -1400,6 +1452,7 @@ function EmployerDashboard() {
 
   const renderApplicationsSection = () => (
     <section style={cardStyle}>
+      <p style={sectionSubtitleStyle}>View and manage all applications submitted to your internship postings.</p>
       <ApplicantsTable applications={applications} internships={internships} updateApplicationStatus={updateApplicationStatus} showInternship />
     </section>
   )
@@ -1541,6 +1594,7 @@ function EmployerDashboard() {
           <div style={sectionHeaderStyle}>
             <div>
               <h2 style={sectionTitleStyle}>Internships Offered Over Time</h2>
+              <p style={sectionSubtitleStyle}>Number of internships your company created each month.</p>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -1560,6 +1614,7 @@ function EmployerDashboard() {
           <div style={sectionHeaderStyle}>
             <div>
               <h2 style={sectionTitleStyle}>Students Interned With My Company</h2>
+              <p style={sectionSubtitleStyle}>Accepted applicants by internship posting.</p>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -1706,141 +1761,20 @@ function EmployerDashboard() {
     if (selectedProject) return renderProjectDetail(selectedProject, 'Back to Results', () => setSelectedProject(null))
     if (selectedPortfolio) return renderPortfolioDetail(selectedPortfolio, () => setSelectedPortfolio(null))
     if (selectedInstructorDetail) {
-      const instructorProjects = allProjects.filter(project => project.instructor === selectedInstructorDetail.name)
-
       return (
         <>
           <button onClick={() => setSelectedInstructorDetail(null)} style={backBtn} {...backButtonEvents}>← Back to Results</button>
-
-          <div style={{ ...detailCard, padding: 0, overflow: 'hidden', marginBottom: '18px' }}>
-            <div style={{ height: '120px', background: 'linear-gradient(135deg, ' + colors.primary + ' 0%, #5C3D2E 100%)' }} />
-
-            <div style={{ padding: '0 30px 28px', position: 'relative' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '18px', marginBottom: '18px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '18px', minWidth: 0 }}>
-                  <div
-                    style={{
-                      ...avatarCircle(96),
-                      backgroundColor: avatarColors[selectedInstructorDetail.id % avatarColors.length],
-                      fontSize: '32px',
-                      border: '4px solid ' + colors.card,
-                      marginTop: '-48px',
-                      boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
-                    }}
-                  >
-                    {getInitials(selectedInstructorDetail.name)}
-                  </div>
-
-                  <div style={{ paddingTop: '18px', minWidth: 0 }}>
-                    <h1 style={{ color: colors.primary, fontSize: '24px', margin: '0 0 4px 0', lineHeight: '1.2' }}>
-                      {selectedInstructorDetail.name}
-                    </h1>
-                    <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px' }}>
-                      Course Instructor
-                    </p>
-                    <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px', wordBreak: 'break-word' }}>
-                      {selectedInstructorDetail.email} • German University in Cairo
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => {
-                    const chatId = 'instructor-' + selectedInstructorDetail.id
-                    const existingThread = messageThreads.find(thread => thread.id === chatId)
-
-                    if (!existingThread) {
-                      setMessageThreads([
-                        ...messageThreads,
-                        {
-                          id: chatId,
-                          name: selectedInstructorDetail.name,
-                          email: selectedInstructorDetail.email,
-                          role: 'Course Instructor',
-                          avatar: getInitials(selectedInstructorDetail.name),
-                          messages: [],
-                        },
-                      ])
-                    }
-
-                    setSelectedChatId(chatId)
-                    setSelectedSection('Messages')
-                  }}
-                  style={{ ...accentBtn, marginTop: '22px', flexShrink: 0 }}
-                >
-                  Send Message
-                </button>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px' }}>
-                <InfoTile label="Email" value={selectedInstructorDetail.email} />
-                <InfoTile label="Education" value={selectedInstructorDetail.education || 'Not added'} />
-                <InfoTile label="Linked Courses" value={selectedInstructorDetail.courses.length} />
-                <InfoTile label="Projects Listed" value={instructorProjects.length} />
-              </div>
-            </div>
-          </div>
-
-          <div style={{ ...detailCard, marginBottom: '16px' }}>
-            <h3 style={{ color: colors.primary, margin: '0 0 12px 0', fontSize: '17px' }}>Biography</h3>
-            <p style={{ color: colors.text, fontSize: '14px', lineHeight: '1.7', margin: 0 }}>
-              {selectedInstructorDetail.bio || 'No biography added yet.'}
-            </p>
-          </div>
-
-          <div style={{ ...detailCard, marginBottom: '16px' }}>
-            <h3 style={{ color: colors.primary, margin: '0 0 14px 0', fontSize: '17px' }}>Linked Courses</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
-              {selectedInstructorDetail.courses.map((course, i) => (
-                <div key={i} style={{ backgroundColor: colors.background, border: '1px solid ' + colors.border, borderRadius: '10px', padding: '12px 14px' }}>
-                  <p style={{ color: colors.primary, margin: 0, fontWeight: 'bold', fontSize: '14px' }}>{course}</p>
-                  <p style={{ color: colors.secondaryText, margin: '4px 0 0 0', fontSize: '12px' }}>Linked course</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ ...detailCard, marginBottom: '16px' }}>
-            <h3 style={{ color: colors.primary, margin: '0 0 14px 0', fontSize: '17px' }}>Research Interests</h3>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {selectedInstructorDetail.researchInterests?.length > 0 ? (
-                selectedInstructorDetail.researchInterests.map((interest, i) => <span key={i} style={tag}>{interest}</span>)
-              ) : (
-                <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>No research interests added yet.</p>
-              )}
-            </div>
-          </div>
-
           <div style={detailCard}>
-            <h3 style={{ color: colors.primary, margin: '0 0 14px 0', fontSize: '17px' }}>Projects Under This Instructor</h3>
-            {instructorProjects.length === 0 ? (
-              <p style={{ color: colors.secondaryText, margin: 0, fontSize: '14px', fontStyle: 'italic' }}>No listed projects for this instructor yet.</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {instructorProjects.map(project => (
-                  <div
-                    key={project.id}
-                    onClick={() => { setSelectedInstructorDetail(null); setSelectedProject(project) }}
-                    style={{
-                      backgroundColor: colors.background,
-                      border: '1px solid ' + colors.border,
-                      borderLeft: '4px solid ' + (project.type === 'bachelor' ? '#3F51B5' : colors.accent),
-                      borderRadius: '10px',
-                      padding: '14px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'flex-start' }}>
-                      <div>
-                        <h4 style={{ color: colors.primary, margin: '0 0 4px 0', fontSize: '15px' }}>{project.title}</h4>
-                        <p style={{ color: colors.secondaryText, margin: 0, fontSize: '13px' }}>{project.course} • {project.studentName}</p>
-                      </div>
-                      <span style={{ color: colors.accent, fontWeight: 'bold', fontSize: '13px' }}>⭐ {project.rating}/5</span>
-                    </div>
-                  </div>
-                ))}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
+              <div style={{ ...avatarCircle(80), backgroundColor: avatarColors[selectedInstructorDetail.id % avatarColors.length], fontSize: '26px' }}>{getInitials(selectedInstructorDetail.name)}</div>
+              <div>
+                <h1 style={{ color: colors.primary, fontSize: '24px', margin: '0 0 4px 0' }}>{selectedInstructorDetail.name}</h1>
+                <p style={{ color: colors.secondaryText, margin: '0 0 4px 0', fontSize: '14px' }}>{selectedInstructorDetail.email}</p>
+                <p style={{ color: colors.accent, margin: 0, fontSize: '13px' }}>{selectedInstructorDetail.education}</p>
               </div>
-            )}
+            </div>
+            <p style={{ color: colors.text, fontSize: '14px', lineHeight: '1.7', marginBottom: '20px' }}>{selectedInstructorDetail.bio}</p>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>{selectedInstructorDetail.researchInterests.map((interest, i) => <span key={i} style={tag}>{interest}</span>)}</div>
           </div>
         </>
       )
@@ -1896,7 +1830,7 @@ function EmployerDashboard() {
 
         {activeSearchTab === 'instructors' && (
           <>
-            <input type="text" placeholder="Search by instructor name or course name... e.g. Dr. Sara Mohamed or Software Engineering" value={instructorQuery} onChange={e => setInstructorQuery(e.target.value)} style={searchInput} />
+            <input type="text" placeholder="Search by instructor name... e.g. Dr. Sara Mohamed" value={instructorQuery} onChange={e => setInstructorQuery(e.target.value)} style={searchInput} />
             <div style={filterBar}>
               <FilterSelect label="FILTER BY COURSE" value={selectedCourseFilter} onChange={e => setSelectedCourseFilter(e.target.value)} options={allCourses} defaultLabel="All Courses" />
               <button onClick={() => { setInstructorQuery(''); setSelectedCourseFilter('') }} style={clearBtn}>Clear</button>
@@ -1934,6 +1868,8 @@ function EmployerDashboard() {
   }
 
   return (
+    <>
+
     <div style={pageStyle}>
       {sidebarOpen && (
       <aside style={sidebarStyle}>
@@ -1990,7 +1926,7 @@ function EmployerDashboard() {
           <div style={headerStyle}>
             <div>
               <h1 style={pageTitleStyle}>{selectedSection}</h1>
-              {getPageSubtitle() && <p style={pageSubtitleStyle}>{getPageSubtitle()}</p>}
+              <p style={pageSubtitleStyle}>{getPageSubtitle()}</p>
             </div>
           </div>
         )}
@@ -2000,134 +1936,60 @@ function EmployerDashboard() {
         <input ref={fileInputRef} type="file" accept="image/*" onChange={choosePhoto} style={{ display: 'none' }} />
 
         {showPhotoMenu && (
-          <div
-            onClick={() => setShowPhotoMenu(false)}
-            style={modalOverlayStyle}
-          >
-            <div
-              onClick={e => e.stopPropagation()}
-              style={photoMenuModalStyle}
-            >
-              <button
-                type="button"
-                onClick={() => setShowPhotoMenu(false)}
-                style={photoModalCloseButtonStyle}
-              >
-                ×
-              </button>
-
-              <h2 style={photoModalTitleStyle}>Company Photo</h2>
-              <p style={photoModalSubtitleStyle}>Update, view, or remove your company profile photo.</p>
-
-              <div style={photoPreviewCircleStyle}>
-                {profilePhoto ? (
-                  <img src={profilePhoto} alt="Company profile" style={photoPreviewImageStyle} />
-                ) : (
-                  <span>{companyInitial}</span>
-                )}
-              </div>
-
-              <div style={photoActionGridStyle}>
-                <button type="button" onClick={openCamera} style={photoActionButtonStyle}>
-                  Take Photo
-                </button>
-
-                <button type="button" onClick={() => fileInputRef.current?.click()} style={photoActionButtonStyle}>
-                  Upload Photo
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowPhotoViewer(true)
-                    setShowPhotoMenu(false)
-                  }}
-                  disabled={!profilePhoto}
-                  style={{
-                    ...photoActionButtonStyle,
-                    opacity: profilePhoto ? 1 : 0.45,
-                    cursor: profilePhoto ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  View Photo
-                </button>
-
-                <button
-                  type="button"
-                  onClick={removeProfilePhoto}
-                  disabled={!profilePhoto}
-                  style={{
-                    ...photoRemoveButtonStyle,
-                    opacity: profilePhoto ? 1 : 0.45,
-                    cursor: profilePhoto ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  Remove Photo
-                </button>
+          <div style={modalOverlayStyle}>
+            <div style={photoMenuModalStyle}>
+              <h2 style={sectionTitleStyle}>Profile Picture</h2>
+              <p style={modalSubtitleStyle}>Choose how you would like to update your company profile picture.</p>
+              <div style={photoMenuActionsStyle}>
+                <button type="button" onClick={() => { setShowPhotoMenu(false); setShowPhotoViewer(true) }} style={{ ...photoMenuButtonStyle, opacity: profilePhoto ? 1 : 0.5, cursor: profilePhoto ? 'pointer' : 'not-allowed' }} disabled={!profilePhoto}>View Profile Picture</button>
+                <button type="button" onClick={openCamera} style={photoMenuButtonStyle}>Take a New Photo</button>
+                <button type="button" onClick={() => fileInputRef.current.click()} style={photoMenuButtonStyle}>Choose From Device</button>
+                <button type="button" onClick={removeProfilePhoto} style={{ ...photoMenuButtonStyle, color: '#C0392B' }}>Remove Profile Picture</button>
+                <button type="button" onClick={() => setShowPhotoMenu(false)} style={photoMenuCancelButtonStyle}>Cancel</button>
               </div>
             </div>
           </div>
         )}
 
         {showPhotoViewer && (
-          <div
-            onClick={() => setShowPhotoViewer(false)}
-            style={photoViewerOverlayStyle}
-          >
-            <div
-              onClick={e => e.stopPropagation()}
-              style={photoViewerModalStyle}
-            >
-              <button
-                type="button"
-                onClick={() => setShowPhotoViewer(false)}
-                style={photoViewerCloseButtonStyle}
-              >
-                ✕
-              </button>
-
-              <h2 style={photoViewerTitleStyle}>Company Photo</h2>
-
-              {profilePhoto ? (
-                <img src={profilePhoto} alt="Company profile" style={photoViewerLargeImageStyle} />
-              ) : (
-                <p style={emptyPhotoTextStyle}>No photo uploaded yet</p>
-              )}
+          <div style={modalOverlayStyle}>
+            <div style={photoViewerModalStyle}>
+              <h2 style={sectionTitleStyle}>Profile Picture</h2>
+              <div style={photoViewerImageWrapperStyle}>{profilePhoto ? <img src={profilePhoto} alt="Company profile" style={photoViewerImageStyle} /> : <div style={photoViewerFallbackStyle}>{companyInitial}</div>}</div>
+              <button type="button" onClick={() => setShowPhotoViewer(false)} style={darkButtonStyle}>Close</button>
             </div>
           </div>
         )}
 
         {showCamera && (
-          <div style={photoViewerOverlayStyle}>
+          <div style={modalOverlayStyle}>
             <div style={cameraModalStyle}>
-              <button
-                type="button"
-                onClick={stopCamera}
-                style={photoViewerCloseButtonStyle}
-              >
-                ✕
-              </button>
-
-              <h2 style={photoViewerTitleStyle}>Take Company Photo</h2>
-
-              {cameraError ? (
-                <p style={errorMessageStyle}>{cameraError}</p>
-              ) : (
-                <video ref={videoRef} autoPlay playsInline style={cameraVideoStyle} />
-              )}
-
+              <h2 style={sectionTitleStyle}>Take Profile Picture</h2>
+              {cameraError ? <p style={errorMessageStyle}>{cameraError}</p> : <video ref={videoRef} autoPlay playsInline style={cameraVideoStyle} />}
               <canvas ref={canvasRef} style={{ display: 'none' }} />
-
-              {!cameraError && (
-                <button type="button" onClick={takePhoto} style={cameraCaptureButtonStyle}>
-                  Capture Photo
-                </button>
-              )}
+              <div style={buttonRowStyle}>
+                {!cameraError && <button type="button" onClick={takePhoto} style={saveButtonStyle}>Take Photo</button>}
+                <button type="button" onClick={stopCamera} style={darkButtonStyle}>Close</button>
+              </div>
             </div>
           </div>
         )}
       </main>
     </div>
+  
+      {actionFeedback && <ActionFeedback message={actionFeedback} />}
+
+      {deleteConfirm && (
+        <ConfirmDeleteModal
+          title={deleteConfirm.title}
+          message={deleteConfirm.message}
+          note={deleteConfirm.note}
+          confirmText={deleteConfirm.confirmText}
+          onConfirm={confirmDeleteAction}
+          onCancel={closeDeleteConfirm}
+        />
+      )}
+    </>
   )
 }
 
@@ -2575,24 +2437,17 @@ const errorMessageStyle = { backgroundColor: '#FDECEC', color: '#C0392B', paddin
 const mapPreviewStyle = { marginTop: '14px', borderRadius: '12px', overflow: 'hidden', border: '1px solid #E0D5C5' }
 const mapIframeStyle = { width: '100%', height: '260px', border: 'none' }
 const modalOverlayStyle = { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }
-const photoMenuModalStyle = { backgroundColor: colors.card, borderRadius: '18px', width: '420px', padding: '28px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)', border: '1px solid ' + colors.border, textAlign: 'center', position: 'relative' }
-const photoModalCloseButtonStyle = { position: 'absolute', top: '14px', right: '16px', border: 'none', backgroundColor: 'transparent', color: colors.secondaryText, fontSize: '24px', cursor: 'pointer', lineHeight: 1 }
-const photoModalTitleStyle = { color: colors.primary, margin: '0 0 6px 0', fontSize: '22px' }
-const photoModalSubtitleStyle = { color: colors.secondaryText, margin: '0 0 24px 0', fontSize: '14px' }
-const photoPreviewCircleStyle = { width: '150px', height: '150px', borderRadius: '50%', margin: '0 auto 26px auto', overflow: 'hidden', border: '4px solid ' + colors.accent, backgroundColor: colors.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '46px', fontWeight: 'bold' }
-const photoPreviewImageStyle = { width: '100%', height: '100%', objectFit: 'cover' }
-const photoActionGridStyle = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }
-const photoActionButtonStyle = { backgroundColor: '#F5F0E8', color: colors.primary, border: '1px solid ' + colors.border, padding: '12px 16px', borderRadius: '10px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold', fontFamily: 'inherit', textAlign: 'center', boxSizing: 'border-box' }
-const photoRemoveButtonStyle = { backgroundColor: '#FFF0F0', color: '#C62828', border: '1px solid #F2C5C5', padding: '12px 16px', borderRadius: '10px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold', fontFamily: 'inherit' }
-const photoViewerOverlayStyle = { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }
-const photoViewerModalStyle = { backgroundColor: 'white', borderRadius: '14px', padding: '24px', width: '360px', textAlign: 'center', position: 'relative', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }
-const photoViewerCloseButtonStyle = { position: 'absolute', top: '10px', right: '12px', border: 'none', backgroundColor: 'transparent', fontSize: '22px', cursor: 'pointer', color: colors.secondaryText, lineHeight: 1 }
-const photoViewerTitleStyle = { color: colors.primary, marginBottom: '18px', fontSize: '18px' }
-const photoViewerLargeImageStyle = { width: '220px', height: '220px', borderRadius: '50%', objectFit: 'cover', border: '3px solid ' + colors.accent }
-const emptyPhotoTextStyle = { color: colors.secondaryText, margin: '30px 0' }
-const cameraModalStyle = { backgroundColor: 'white', borderRadius: '14px', padding: '24px', width: '480px', textAlign: 'center', position: 'relative', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }
-const cameraVideoStyle = { width: '100%', maxHeight: '300px', borderRadius: '12px', backgroundColor: 'black', objectFit: 'cover', marginBottom: '18px' }
-const cameraCaptureButtonStyle = { border: 'none', backgroundColor: colors.accent, color: 'white', padding: '12px 24px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }
+const photoMenuModalStyle = { width: '380px', backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }
+const modalSubtitleStyle = { color: '#8A7B6F', fontSize: '14px', lineHeight: '1.5', marginTop: '8px', marginBottom: '18px' }
+const photoMenuActionsStyle = { display: 'flex', flexDirection: 'column', gap: '10px' }
+const photoMenuButtonStyle = { width: '100%', border: '1px solid #E0D5C5', backgroundColor: '#FFFFFF', color: '#4B3A2F', padding: '12px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center' }
+const photoMenuCancelButtonStyle = { width: '100%', border: 'none', backgroundColor: '#F3F3F3', color: '#4B3A2F', padding: '12px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' }
+const photoViewerModalStyle = { width: '420px', backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.25)', textAlign: 'center' }
+const photoViewerImageWrapperStyle = { width: '260px', height: '260px', borderRadius: '50%', margin: '24px auto', overflow: 'hidden', backgroundColor: '#C17F3E', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+const photoViewerImageStyle = { width: '100%', height: '100%', objectFit: 'cover' }
+const photoViewerFallbackStyle = { color: '#FFFFFF', fontSize: '86px', fontWeight: 'bold' }
+const cameraModalStyle = { width: '460px', backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }
+const cameraVideoStyle = { width: '100%', borderRadius: '12px', backgroundColor: '#000000', marginTop: '16px' }
 const internshipsHeaderStyle = { display: 'flex', justifyContent: 'flex-end', marginBottom: '18px' }
 const internshipsGridStyle = { display: 'grid', gridTemplateColumns: '380px 1fr', gap: '24px', alignItems: 'start' }
 const internshipRightColumnStyle = { display: 'flex', flexDirection: 'column', gap: '20px' }
@@ -2659,5 +2514,117 @@ const myBubble = { maxWidth: '62%', backgroundColor: colors.accent, color: 'whit
 const theirBubble = { maxWidth: '62%', backgroundColor: colors.card, color: colors.text, borderRadius: '14px 14px 14px 4px', padding: '11px 14px', border: '1px solid ' + colors.border }
 const messageInputRow = { padding: '16px', borderTop: '1px solid ' + colors.border, display: 'flex', gap: '10px' }
 const messageInput = { flex: 1, padding: '12px 14px', borderRadius: '8px', border: '1px solid ' + colors.border, outline: 'none', fontSize: '14px' }
+
+
+
+const ActionFeedback = ({ message }) => (
+  <div style={actionFeedbackStyle}>
+    ✓ {message}
+  </div>
+)
+
+const actionFeedbackStyle = {
+  position: 'fixed',
+  top: '24px',
+  right: '28px',
+  zIndex: 10001,
+  backgroundColor: '#E8F5E9',
+  color: '#2C7A4B',
+  border: '1px solid #B9E0C0',
+  borderRadius: '10px',
+  padding: '12px 18px',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  boxShadow: '0 8px 22px rgba(0,0,0,0.12)',
+}
+
+const ConfirmDeleteModal = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm, onCancel }) => (
+  <div style={confirmOverlayStyle}>
+    <div style={confirmBoxStyle}>
+      <h2 style={confirmTitleStyle}>{title}</h2>
+      <p style={confirmMessageStyle}>{message}</p>
+      {note && <p style={confirmNoteStyle}>{note}</p>}
+      <div style={confirmButtonRowStyle}>
+        <button type="button" onClick={onConfirm} style={confirmDangerButtonStyle}>
+          {confirmText}
+        </button>
+        <button type="button" onClick={onCancel} style={confirmCancelButtonStyle}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+)
+
+const confirmOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 10000,
+}
+
+const confirmBoxStyle = {
+  backgroundColor: '#FFFFFF',
+  borderRadius: '14px',
+  width: '100%',
+  maxWidth: '420px',
+  padding: '36px 34px 30px',
+  textAlign: 'center',
+  boxShadow: '0 16px 45px rgba(0,0,0,0.22)',
+  border: '1px solid #E0D5C5',
+}
+
+const confirmTitleStyle = {
+  color: colors.primary,
+  margin: '0 0 14px 0',
+  fontSize: '21px',
+  fontWeight: 'bold',
+}
+
+const confirmMessageStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 12px 0',
+  fontSize: '14px',
+  lineHeight: '1.6',
+}
+
+const confirmNoteStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 22px 0',
+  fontSize: '13px',
+  lineHeight: '1.6',
+}
+
+const confirmButtonRowStyle = {
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '10px',
+  marginTop: '22px',
+}
+
+const confirmDangerButtonStyle = {
+  backgroundColor: '#D32F2F',
+  color: '#FFFFFF',
+  border: 'none',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+}
+
+const confirmCancelButtonStyle = {
+  backgroundColor: '#FFFFFF',
+  color: colors.secondaryText,
+  border: '1px solid #E0D5C5',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+}
 
 export default EmployerDashboard

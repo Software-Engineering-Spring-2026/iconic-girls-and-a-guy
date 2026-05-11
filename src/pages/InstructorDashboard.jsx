@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import colors from '../colors'
@@ -43,6 +43,29 @@ function InstructorDashboard() {
 
   const [activeTab, setActiveTab] = useState('home')
   const [sidebarOpen, setSidebarOpen] = useState(true)
+
+  const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [actionFeedback, setActionFeedback] = useState('')
+
+  const showActionFeedback = (message) => {
+    if (!message) return
+    setActionFeedback(message)
+    setTimeout(() => setActionFeedback(''), 3000)
+  }
+
+  const openDeleteConfirm = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm }) => {
+    setDeleteConfirm({ title, message, note, confirmText, onConfirm })
+  }
+
+  const closeDeleteConfirm = () => {
+    setDeleteConfirm(null)
+  }
+
+  const confirmDeleteAction = () => {
+    if (deleteConfirm?.onConfirm) deleteConfirm.onConfirm()
+    showActionFeedback(deleteConfirm?.feedbackMessage || 'Action completed successfully.')
+    setDeleteConfirm(null)
+  }
 
   const [searchActiveTab, setSearchActiveTab] = useState('projects')
   const [projectQuery, setProjectQuery] = useState('')
@@ -410,6 +433,12 @@ function InstructorDashboard() {
   const instructorInitials =
     `${currentUser?.firstName?.[0] || 'S'}${currentUser?.lastName?.[0] || 'M'}`.toUpperCase()
 
+  useEffect(() => {
+    if (profileWarning) {
+      showActionFeedback(profileWarning)
+    }
+  }, [profileWarning])
+
   const handleLogout = () => {
     logout?.()
     navigate('/login')
@@ -440,14 +469,22 @@ function InstructorDashboard() {
   }
 
   const handleRemoveProfile = () => {
-    localStorage.removeItem('instructor_profile')
-    setProfile({
-      biography: '',
-      researchInterests: '',
-      educationBackground: '',
+    openDeleteConfirm({
+      title: 'Remove Profile Information?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        localStorage.removeItem('instructor_profile')
+        setProfile({
+          biography: '',
+          researchInterests: '',
+          educationBackground: '',
+        })
+        setProfileWarning('Profile information was deleted. Please add it again before saving.')
+        showActionFeedback('Profile information deleted successfully')
+        setIsEditing(true)
+      },
     })
-    setProfileWarning('Profile information was deleted. Please add it again before saving.')
-    setIsEditing(true)
   }
 
   const saveProfileImage = (imageData) => {
@@ -485,12 +522,19 @@ function InstructorDashboard() {
   }
 
   const deletePhoto = () => {
-    localStorage.removeItem('instructor_profile_image')
-    setProfileImage('')
-    setShowSidebarPhotoMenu(false)
-    setShowProfilePhotoMenu(false)
-    setShowPhotoModal(false)
-    setViewingPhoto(false)
+    openDeleteConfirm({
+      title: 'Remove Profile Photo?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        localStorage.removeItem('instructor_profile_image')
+        setProfileImage('')
+        setShowSidebarPhotoMenu(false)
+        setShowProfilePhotoMenu(false)
+        setShowPhotoModal(false)
+        setViewingPhoto(false)
+      },
+    })
   }
 
   const openCamera = async () => {
@@ -538,14 +582,17 @@ function InstructorDashboard() {
     setNotifications(notifications.map(n =>
       n.id === id ? { ...n, read: true } : n
     ))
+    showActionFeedback('Notification marked as read')
   }
 
   const markAllNotificationsRead = () => {
     setNotifications(notifications.map(n => ({ ...n, read: true })))
+    showActionFeedback('All notifications marked as read')
   }
 
   const markAllNotificationsUnread = () => {
     setNotifications(notifications.map(n => ({ ...n, read: false })))
+    showActionFeedback('All notifications marked as unread')
   }
 
   const toggleAllNotificationsReadStatus = () => {
@@ -562,6 +609,7 @@ function InstructorDashboard() {
     const updated = !notificationsEnabled
     setNotificationsEnabled(updated)
     localStorage.setItem('instructor_notifications_enabled_' + (currentUser?.id || 'default'), String(updated))
+    showActionFeedback(updated ? 'Notifications turned on' : 'Notifications turned off')
   }
 
   const getChatId = (user) => {
@@ -678,6 +726,7 @@ function InstructorDashboard() {
     setInstructorInvitations(instructorInvitations.map(inv =>
       inv.id === id ? { ...inv, status: 'accepted' } : inv
     ))
+    showActionFeedback('Invitation accepted successfully')
 
     setNotifications([
       {
@@ -694,6 +743,7 @@ function InstructorDashboard() {
     setInstructorInvitations(instructorInvitations.map(inv =>
       inv.id === id ? { ...inv, status: 'rejected' } : inv
     ))
+    showActionFeedback('Invitation rejected successfully')
   }
 
   const toggleCourseLink = (course) => {
@@ -748,19 +798,26 @@ function InstructorDashboard() {
   }
 
   const removeProjectReview = (projectId) => {
-    setStudentProjects(studentProjects.map(p =>
-      p.id === projectId
-        ? {
-            ...p,
-            comment: '',
-            rating: '',
-            status: p.flagged ? 'Flagged' : 'Submitted',
-          }
-        : p
-    ))
+    openDeleteConfirm({
+      title: 'Remove Project Review?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        setStudentProjects(studentProjects.map(p =>
+          p.id === projectId
+            ? {
+                ...p,
+                comment: '',
+                rating: '',
+                status: p.flagged ? 'Flagged' : 'Submitted',
+              }
+            : p
+        ))
 
-    setEditingProjectId(null)
-    setProjectReviewForm({ comment: '', rating: '' })
+        setEditingProjectId(null)
+        setProjectReviewForm({ comment: '', rating: '' })
+      },
+    })
   }
 
   const startFlagProject = (project) => {
@@ -790,19 +847,26 @@ function InstructorDashboard() {
   }
 
   const removeProjectFlag = (projectId) => {
-    setStudentProjects(studentProjects.map(p =>
-      p.id === projectId
-        ? {
-            ...p,
-            flagged: false,
-            flagReason: '',
-            status: p.comment ? 'Reviewed' : 'Submitted',
-          }
-        : p
-    ))
+    openDeleteConfirm({
+      title: 'Remove Project Flag?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Remove',
+      onConfirm: () => {
+        setStudentProjects(studentProjects.map(p =>
+          p.id === projectId
+            ? {
+                ...p,
+                flagged: false,
+                flagReason: '',
+                status: p.comment ? 'Reviewed' : 'Submitted',
+              }
+            : p
+        ))
 
-    setFlaggingProjectId(null)
-    setFlagReason('')
+        setFlaggingProjectId(null)
+        setFlagReason('')
+      },
+    })
   }
 
   const handleTaskInputChange = (projectId, field, value) => {
@@ -847,24 +911,31 @@ function InstructorDashboard() {
   }
 
   const deleteTask = (projectId, taskId) => {
-    setStudentProjects(studentProjects.map(p =>
-      p.id === projectId
-        ? {
-            ...p,
-            tasks: (p.tasks || []).filter(t => t.id !== taskId),
-          }
-        : p
-    ))
+    openDeleteConfirm({
+      title: 'Delete Task?',
+      message: 'This action cannot be undone.',
+      confirmText: 'Yes, Delete',
+      onConfirm: () => {
+        setStudentProjects(studentProjects.map(p =>
+          p.id === projectId
+            ? {
+                ...p,
+                tasks: (p.tasks || []).filter(t => t.id !== taskId),
+              }
+            : p
+        ))
 
-    if (editingTask?.projectId === projectId && editingTask?.taskId === taskId) {
-      setEditingTask(null)
-      setEditTaskForm({ title: '', description: '' })
-    }
+        if (editingTask?.projectId === projectId && editingTask?.taskId === taskId) {
+          setEditingTask(null)
+          setEditTaskForm({ title: '', description: '' })
+        }
 
-    if (editingTaskFeedback?.projectId === projectId && editingTaskFeedback?.taskId === taskId) {
-      setEditingTaskFeedback(null)
-      setTaskFeedbackForm('')
-    }
+        if (editingTaskFeedback?.projectId === projectId && editingTaskFeedback?.taskId === taskId) {
+          setEditingTaskFeedback(null)
+          setTaskFeedbackForm('')
+        }
+      },
+    })
   }
 
   const startEditTask = (projectId, task) => {
@@ -3799,6 +3870,8 @@ function InstructorDashboard() {
 
   return (
     <>
+
+    <>
       <style>
         {`
           .instructor-sidebar-nav::-webkit-scrollbar {
@@ -4083,6 +4156,20 @@ function InstructorDashboard() {
             </button>
           </div>
         </div>
+      )}
+    </>
+  
+      {actionFeedback && <ActionFeedback message={actionFeedback} />}
+
+      {deleteConfirm && (
+        <ConfirmDeleteModal
+          title={deleteConfirm.title}
+          message={deleteConfirm.message}
+          note={deleteConfirm.note}
+          confirmText={deleteConfirm.confirmText}
+          onConfirm={confirmDeleteAction}
+          onCancel={closeDeleteConfirm}
+        />
       )}
     </>
   )
@@ -6155,6 +6242,118 @@ const emptyStudentProjectsBox = {
   padding: '50px',
   textAlign: 'center',
   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+}
+
+
+
+const ActionFeedback = ({ message }) => (
+  <div style={actionFeedbackStyle}>
+    ✓ {message}
+  </div>
+)
+
+const actionFeedbackStyle = {
+  position: 'fixed',
+  top: '24px',
+  right: '28px',
+  zIndex: 10001,
+  backgroundColor: '#E8F5E9',
+  color: '#2C7A4B',
+  border: '1px solid #B9E0C0',
+  borderRadius: '10px',
+  padding: '12px 18px',
+  fontSize: '14px',
+  fontWeight: 'bold',
+  boxShadow: '0 8px 22px rgba(0,0,0,0.12)',
+}
+
+const ConfirmDeleteModal = ({ title, message, note, confirmText = 'Yes, Delete', onConfirm, onCancel }) => (
+  <div style={confirmOverlayStyle}>
+    <div style={confirmBoxStyle}>
+      <h2 style={confirmTitleStyle}>{title}</h2>
+      <p style={confirmMessageStyle}>{message}</p>
+      {note && <p style={confirmNoteStyle}>{note}</p>}
+      <div style={confirmButtonRowStyle}>
+        <button type="button" onClick={onConfirm} style={confirmDangerButtonStyle}>
+          {confirmText}
+        </button>
+        <button type="button" onClick={onCancel} style={confirmCancelButtonStyle}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+)
+
+const confirmOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 10000,
+}
+
+const confirmBoxStyle = {
+  backgroundColor: '#FFFFFF',
+  borderRadius: '14px',
+  width: '100%',
+  maxWidth: '420px',
+  padding: '36px 34px 30px',
+  textAlign: 'center',
+  boxShadow: '0 16px 45px rgba(0,0,0,0.22)',
+  border: '1px solid #E0D5C5',
+}
+
+const confirmTitleStyle = {
+  color: colors.primary,
+  margin: '0 0 14px 0',
+  fontSize: '21px',
+  fontWeight: 'bold',
+}
+
+const confirmMessageStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 12px 0',
+  fontSize: '14px',
+  lineHeight: '1.6',
+}
+
+const confirmNoteStyle = {
+  color: colors.secondaryText,
+  margin: '0 0 22px 0',
+  fontSize: '13px',
+  lineHeight: '1.6',
+}
+
+const confirmButtonRowStyle = {
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '10px',
+  marginTop: '22px',
+}
+
+const confirmDangerButtonStyle = {
+  backgroundColor: '#D32F2F',
+  color: '#FFFFFF',
+  border: 'none',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
+}
+
+const confirmCancelButtonStyle = {
+  backgroundColor: '#FFFFFF',
+  color: colors.secondaryText,
+  border: '1px solid #E0D5C5',
+  borderRadius: '8px',
+  padding: '11px 20px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 'bold',
 }
 
 export default InstructorDashboard
